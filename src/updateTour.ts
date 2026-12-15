@@ -21,6 +21,11 @@ export function updateSteps(stops: UpdateStop[], hasStages: boolean): Step[] {
         : 'This year has no stages for this subject yet. Try a subject with stages to get exam-style questions and another go at past mistakes.',
     });
   }
+  if (stops.includes('balance')) steps.push({
+    id: 'new-balance', view: 'home', target: '[data-update="balance"]', action: 'continue',
+    title: 'Your subjects at a glance',
+    instruction: 'Compare time and recall here. Choose a subject or use Work on next for a suggestion.',
+  });
   if (stops.includes('daily')) steps.push({
     id: 'new-daily', view: 'home', target: '[data-update="daily"]', action: 'click',
     title: 'Open Daily',

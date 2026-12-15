@@ -1,0 +1,70 @@
+.balance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: .75rem;
+  margin-top: 1rem;
+}
+[data-balance-subject] {
+  display: grid;
+  grid-template-areas: "name name" "stages stages" "track track" "time recall";
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: .875rem;
+  gap: .25rem;
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.balance-name { grid-area: name; font-size: 1rem; line-height: 1.25; letter-spacing: -.015em; }
+.balance-stages { grid-area: stages; }
+.balance-track { grid-area: track; height: .4375rem; margin: .5rem 0 .25rem; }
+.balance-time { grid-area: time; }
+.balance-recall { grid-area: recall; }
+[data-home-balance] button:focus-visible { outline: 2px solid var(--color-orange-300); outline-offset: 2px; }
+
+/* Up to ten subjects in two rows. Auto-fit shares spare space in shorter lists. */
+@media (min-width: 62rem) {
+  .balance-grid { grid-template-columns: repeat(auto-fit, minmax(18%, 1fr)); }
+}
+@media (min-width: 62rem) and (max-width: 73rem) {
+  .balance-grid { gap: .5rem; }
+  [data-balance-subject] { padding: .625rem; font-size: .75rem; }
+  .balance-name { font-size: .875rem; gap: .375rem; }
+}
+/* For narrow windows, put each pair of metrics alongside the subject. */
+@media (min-width: 48rem) and (max-width: 61.999rem) {
+  [data-home] .forge-hero { grid-template-columns: 1fr 1fr; }
+  [data-home] .forge-hero h1 { font-size: 3rem; }
+  [data-home] .forge-hero > div:last-child p { font-size: .75rem; line-height: 1rem; }
+  [data-home] .forge-hero > div:last-child h2 { margin-block: .25rem; }
+  .balance-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  [data-balance-subject] {
+    grid-template-columns: minmax(9rem, 1fr) auto auto;
+    grid-template-areas: "name time recall" "stages track track";
+    padding: .5rem .625rem;
+    font-size: .75rem;
+  }
+  .balance-name { font-size: .875rem; gap: .375rem; }
+  .balance-track { margin: 0; }
+}
+@media (min-width: 48rem) and (max-height: 48rem) {
+  [data-home] { padding-top: 1.25rem; }
+  [data-home-balance] { padding: 1rem; }
+  [data-home] .forge-hero + section { margin-top: 1rem; }
+  [data-home] .forge-hero > div:first-child > p { margin-top: .5rem; font-size: 1rem; line-height: 1.5; }
+  .balance-grid { margin-top: .75rem; }
+  [data-balance-subject] { padding-block: .625rem; }
+}
+@media (min-width: 48rem) and (max-height: 43rem), (min-width: 48rem) and (max-width: 61.999rem) {
+  [data-home] .forge-hero > div:first-child > p { display: none; }
+  [data-home] .forge-hero > div:last-child { padding: .75rem 1rem; }
+  [data-home-balance] header p { display: none; }
+  .balance-grid { gap: .5rem; }
+}
+
+@media (min-width: 48rem) and (max-width: 61.999rem) and (max-height: 45rem) {
+  [data-home] { padding-top: 1rem; }
+  [data-home-balance] { padding: .75rem; }
+  .balance-grid { margin-top: .5rem; gap: .375rem; }
+  [data-balance-subject] { padding-block: .375rem; row-gap: .125rem; }
+}

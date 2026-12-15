@@ -1,6 +1,6 @@
-import { Waypoints, ChartBar, CircleHelp, Compass, Timer, Maximize2, Microscope, Monitor, Palette, Pause, Sailboat, Shuffle, Target, Trophy, type LucideIcon } from 'lucide-react';
+import { ListChecks, Waypoints, ChartBar, CircleHelp, Compass, Timer, Maximize2, Microscope, Monitor, Palette, Pause, Sailboat, Shuffle, Target, Trophy, type LucideIcon } from 'lucide-react';
 
-export type UpdateStop = 'knowledge' | 'clock' | 'topics' | 'explanations' | 'background' | 'daily' | 'super' | 'updates' | 'biology' | 'gallery' | 'effects' | 'calm';
+export type UpdateStop = 'balance' | 'knowledge' | 'clock' | 'topics' | 'explanations' | 'background' | 'daily' | 'super' | 'updates' | 'biology' | 'gallery' | 'effects' | 'calm';
 export type Release = {
   id: string;
   date: string;
@@ -11,6 +11,17 @@ export type Release = {
 // Prepend only new highlights. Keep old entries and their YYYY-MM-DD.sequence IDs
 // intact so a returning visitor sees everything added since their last visit.
 export const releases: Release[] = [
+  {
+    id: '2026-12-15.10',
+    date: '15 December 2026',
+    changes: [
+      {
+        stop: 'balance', icon: ListChecks,
+        title: 'Subject Revision Balance at a glance',
+        detail: 'Open Home to compare all your subjects without scrolling. Each card shows time revised, stages unlocked and your latest recall score. Choose a subject or use Work on next for a suggestion.',
+      },
+    ],
+  },
   {
     id: '2026-12-15.9',
     date: '15 December 2026',

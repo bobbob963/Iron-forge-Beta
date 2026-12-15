@@ -34,6 +34,7 @@ import { biologySuperTest } from './biologySuperTest';
 import { biologyWrittenQuestions, markBiologyWritten } from './biologyWrittenQuestions';
 import { markTextAnswer } from './writtenMarking';
 import './floralThemes.css';
+import './homeBalance.css';
 import { CherryClouds, CherryPetalsOverlay, ValentineHearts } from './ThemeAtmosphere';
 import {
   Flame,
@@ -7229,6 +7230,16 @@ export default function App() {
     });
   }
 
+  function moveUpdateTour(direction: -1 | 1) {
+    if (!walk) return;
+    const index = walk.index + direction;
+    const step = walk.steps[index];
+    if (!step) return closeUpdates();
+    // Stages may have scrolled to a test. Home needs room above the grid for the tour card.
+    if (step.view === 'home') window.scrollTo({ top: 0, behavior: 'instant' });
+    setWalk({ ...walk, index });
+  }
+
   function closeTour() {
     setSubjectsOpen(false);
     setTour(null);
@@ -7720,9 +7731,8 @@ export default function App() {
           preview={!!walk} onStart={openSuperTest} onDismiss={dismissSuperNotice} />
       )}
       {walk && <ForgeTour updates steps={walk.steps} index={walk.index} onClose={closeUpdates}
-        onBack={walk.index ? () => setWalk({ ...walk, index: walk.index - 1 }) : undefined}
-        onAdvance={() => walk.index + 1 < walk.steps.length
-          ? setWalk({ ...walk, index: walk.index + 1 }) : closeUpdates()} />}
+        onBack={walk.index ? () => moveUpdateTour(-1) : undefined}
+        onAdvance={() => moveUpdateTour(1)} />}
 
       {!showingUpdates && breakEndsAt !== null && !tour && (
         <div role="dialog" aria-modal="true" aria-labelledby="revision-break-title" className="fixed inset-0 z-[120] flex items-center justify-center overflow-hidden bg-black/78 px-4 backdrop-blur-sm">
@@ -8335,7 +8345,11 @@ export default function App() {
           <div className="relative mx-auto max-w-7xl">
             <div className="flex items-center justify-between gap-2 overflow-x-auto">
               <button
-                onClick={() => setView('home')}
+                onClick={() => {
+                  setSubjectsOpen(false);
+                  setView('home');
+                  window.scrollTo({ top: 0, behavior: 'instant' });
+                }}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold ${
                   view === 'home'
                     ? activeTheme.button + ' text-white'
@@ -8488,7 +8502,7 @@ export default function App() {
           </div>
         </div>
 
-        <div className="mx-auto max-w-7xl px-4 py-6 md:px-8 md:py-8">
+        <div data-home={view === 'home' || undefined} className="mx-auto max-w-7xl px-4 py-6 md:px-8 md:py-8">
           {view !== 'themes' && (
           <section className="forge-hero grid gap-5 md:grid-cols-[1.3fr_0.7fr] md:items-center">
             <div>
@@ -8585,6 +8599,62 @@ export default function App() {
 
           {view === 'home' && (
             <section className="mt-6 space-y-6">
+              <section data-home-balance="" data-update="balance" aria-labelledby="balance-heading"
+                className="rounded-3xl border border-zinc-800 bg-zinc-900 p-5">
+                <header className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 id="balance-heading" className="flex items-center gap-2 text-2xl font-black tracking-tight text-white">
+                      <ListChecks aria-hidden="true" className="h-6 w-6 text-orange-400" />
+                      Subject Revision Balance
+                    </h2>
+                    <p className="mt-1 text-sm text-zinc-400">
+                      Time revised and latest recall scores for {selectedSection}
+                    </p>
+                  </div>
+                  {subjectMostNeedingWork && (
+                    <button type="button" onClick={() => switchSubject(subjectMostNeedingWork.subject)}
+                      className="rounded-xl border border-orange-400/40 bg-orange-400/10 px-4 py-2.5 text-left text-sm font-bold text-orange-100 hover:bg-orange-400/20">
+                      Work on next <span aria-hidden="true">→</span> {subjectMostNeedingWork.subject.title}
+                    </button>
+                  )}
+                </header>
+                <div className="balance-grid">
+                  {subjectRevisionStats.map(({ subject, forged, total, recall, revisionSeconds }) => {
+                    const Icon = subject.icon;
+                    const needsWork = subjectMostNeedingWork?.subject.id === subject.id;
+                    const selected = selectedSubject.id === subject.id;
+                    return (
+                      <button key={subject.id} type="button" data-balance-subject={subject.id}
+                        aria-pressed={selected} onClick={() => switchSubject(subject)}
+                        className={`rounded-2xl border text-left transition hover:border-orange-400 active:scale-[.99] ${
+                          needsWork ? 'border-orange-400/60 bg-orange-400/10' : 'border-zinc-800 bg-zinc-950/70'
+                        }`}>
+                        <span className="balance-name flex items-center gap-2 font-extrabold text-white">
+                          <Icon aria-hidden="true" className="h-4 w-4 shrink-0 text-orange-300" />
+                          {subject.title}
+                          {needsWork && <span className="sr-only">Recommended next</span>}
+                        </span>
+                        <span className="balance-stages flex items-center gap-1 text-xs text-zinc-400">
+                          {stageCountLabel({ unlocked: forged, total })}
+                          {selected && <Check aria-hidden="true" className="h-3.5 w-3.5 text-orange-300" strokeWidth={3} />}
+                        </span>
+                        <span aria-hidden="true" className="balance-track overflow-hidden rounded-full bg-zinc-800">
+                          <span className="block h-full rounded-full bg-orange-400 transition-all duration-700"
+                            style={{ width: `${recall ?? 0}%` }} />
+                        </span>
+                        <span className="balance-time flex items-center gap-1 font-bold text-zinc-200">
+                          <Timer aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+                          {formatRevisionDuration(revisionSeconds)}<span className="sr-only"> revised</span>
+                        </span>
+                        <span className="balance-recall text-right font-bold text-orange-200">
+                          {recall === null ? 'No score yet' : `${recall}% recall`}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
               <WeeklyRevisionSummary year={selectedSection} sessions={yearActivity.weekSessions} seconds={yearActivity.weekSeconds}
                 lifetimeSeconds={yearActivity.lifetimeSeconds} />
               <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
@@ -8677,101 +8747,6 @@ export default function App() {
                     Next unlock:{' '}
                     {nextThemeToUnlock?.name || 'All themes unlocked'}
                   </p>
-                </div>
-              </div>
-
-              <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-5 md:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <ListChecks className="h-6 w-6 text-orange-400" />
-                      <h3 className="text-2xl font-black text-white">
-                        Subject Revision Balance
-                      </h3>
-                    </div>
-                    <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
-                      Revision time and the latest marked recall score for each of your {selectedSection} subjects.
-                    </p>
-                  </div>
-                  {subjectMostNeedingWork && (
-                    <button
-                      onClick={() =>
-                        switchSubject(subjectMostNeedingWork.subject)
-                      }
-                      className="rounded-2xl border border-orange-400/40 bg-orange-400/10 px-4 py-3 text-left text-sm font-black text-orange-100 hover:bg-orange-400/15"
-                    >
-                      Work on next: {subjectMostNeedingWork.subject.title}
-                    </button>
-                  )}
-                </div>
-
-                <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                  {subjectRevisionStats.map(
-                    ({ subject, forged, total, recall, revisionSeconds }) => {
-                      const Icon = subject.icon;
-                      const needsWork =
-                        subjectMostNeedingWork?.subject.id === subject.id;
-
-                      return (
-                        <button
-                          key={`revision-balance-${subject.id}`}
-                          onClick={() => switchSubject(subject)}
-                          className={`rounded-2xl border p-4 text-left transition hover:bg-zinc-800 active:scale-[0.99] ${
-                            needsWork
-                              ? 'border-orange-400/70 bg-orange-400/10 shadow-lg shadow-orange-950/20'
-                              : 'border-zinc-800 bg-zinc-950/70'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-3">
-                            <div className="flex items-center gap-3">
-                              <div
-                                className={`rounded-xl border p-3 ${
-                                  needsWork
-                                    ? activeTheme.border +
-                                      ' ' +
-                                      activeTheme.soft +
-                                      ' ' +
-                                      activeTheme.accent
-                                    : 'border-zinc-800 text-zinc-300'
-                                }`}
-                              >
-                                <Icon className="h-5 w-5" />
-                              </div>
-                              <div>
-                                <h4 className="text-base font-black text-white">
-                                  {subject.title}
-                                </h4>
-                                <p className="text-xs font-bold uppercase tracking-widest text-zinc-500">
-                                  {stageCountLabel({ unlocked: forged, total })}
-                                </p>
-                              </div>
-                            </div>
-                            {needsWork && (
-                              <span className="rounded-full bg-orange-400/20 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-orange-200">
-                                Low
-                              </span>
-                            )}
-                          </div>
-
-                          <div className="mt-4 h-3 overflow-hidden rounded-full bg-zinc-800">
-                            <div
-                              className="h-full rounded-full bg-orange-400 transition-all duration-700"
-                              style={{ width: `${recall ?? 0}%` }}
-                            />
-                          </div>
-
-                          <div className="mt-3 flex items-center justify-between text-sm">
-                            <span className="font-black text-white">
-                              {formatRevisionDuration(revisionSeconds)} revised
-                            </span>
-                            <span className="font-bold text-orange-200">
-                              {recall === null ? 'No score yet' : `${recall}% recall`}
-                            </span>
-                          </div>
-                        </button>
-                      );
-                    }
-                  )}
                 </div>
               </div>
 
