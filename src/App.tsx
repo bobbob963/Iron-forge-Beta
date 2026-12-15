@@ -6,6 +6,8 @@ import { formatRevisionDuration } from './revisionDuration';
 import BreakCountdown from './BreakCountdown';
 import CreatorAccessDialog from './CreatorAccessDialog';
 import ReleaseDialog from './ReleaseDialog';
+import DailyChooser from './DailyChooser';
+import { dailyChoices, type DailyChoice } from './dailyChoices';
 import { getMissedReleases, releases, type UpdateStop } from './releaseNotes';
 import { updateSteps, type UpdateWalk } from './updateTour';
 import SuperTestCallout from './SuperTestCallout';
@@ -7234,8 +7236,9 @@ export default function App() {
   const [dailyAnswers, setDailyAnswers] = useState<Record<number, string>>({});
   const [dailySubmitted, setDailySubmitted] = useState(false);
   const [dailyRunKey, setDailyRunKey] = useState(0);
+  const [choosingDaily, setChoosingDaily] = useState(false);
   const { clock, yearActivity, subjectActivity, legacySeconds, startBreak, restartWorkBlock, resetClock } =
-    useRevisionClock(savedProgress, tour || showingUpdates ? 'home' : view, selectedSubject.id, workMinutes, selectedSection, saveEnabled);
+    useRevisionClock(savedProgress, tour || showingUpdates || choosingDaily ? 'home' : view, selectedSubject.id, workMinutes, selectedSection, saveEnabled);
   const { revisionSeconds, revisionSecondsBySubject, breakEndsAt } = clock;
   const [achievementToast, setAchievementToast] = useState(null);
   const achievementToastStartedRef = useRef(false);
@@ -7302,6 +7305,13 @@ export default function App() {
     [sectionSubject, dailyRunKey]
   );
 
+  const dailyAvailable = dailyQuestions.length > 0;
+  const dailyChooser = (choosingDaily || view === 'dailyPreview') && (
+    <DailyChooser subject={selectedSubject.title} year={selectedSection}
+      choices={dailyChoices(visibleSubjects, selectedSubject.id, selectedSection, subjectSections)}
+      preview={view === 'dailyPreview'} onStart={chooseDailyTest} onCancel={() => setChoosingDaily(false)} />
+  );
+
   const subjectSuperTestReady =
     sectionTopics.length > 0 &&
     sectionTopics.every((topic) => unlocked[topic.id]);
@@ -7310,7 +7320,7 @@ export default function App() {
   const superNoticeKey = selectedSection + '/' + selectedSubject.id;
   const showSuperNotice = subjectSuperTestReady && !dismissedTests[superNoticeKey] &&
     !showingUpdates && !tour && !savePrompt && !showSubjectSetupPrompt && !creatorAccessOpen &&
-    !subjectsOpen && breakEndsAt === null &&
+    !subjectsOpen && !choosingDaily && breakEndsAt === null &&
     (view === 'home' || view === 'stages' || (view === 'topic' && submitted));
 
   function dismissSuperNotice() {
@@ -7619,8 +7629,30 @@ export default function App() {
   }
 
   function startDailyTest() {
+    if (tour || showingUpdates) return;
+    setSubjectsOpen(false);
+    if (!dailyAvailable) {
+      setChoosingDaily(true);
+      return;
+    }
+    beginDailyTest();
+  }
+
+  function chooseDailyTest(choice: DailyChoice) {
+    const subject = visibleSubjects.find(item => item.id === choice.subjectId);
+    if (!subject || tour || showingUpdates) return;
+    setChoosingDaily(false);
+    if (subject.id !== selectedSubject.id) switchSubject(subject);
+    if (choice.year !== selectedSection) changeSection(choice.year);
+    // React batches the chosen subject, year and view. The next render builds
+    // the paper and assigns the revision clock to that same selection.
+    beginDailyTest();
+  }
+
+  function beginDailyTest() {
     incrementThemeAction('dailyTestsStarted3');
-    setDailyRunKey((previous) => previous + 1);
+    // A counter restarted at one after every reload, repeating the first paper.
+    setDailyRunKey(Math.floor(Math.random() * 0x100000000));
     setDailyAnswers({});
     setDailySubmitted(false);
     setView('daily');
@@ -7698,6 +7730,7 @@ export default function App() {
         }} />
       )}
 
+      {choosingDaily && dailyChooser}
       {releaseOpen && <ReleaseDialog entries={releaseEntries} onDismiss={() => setReleaseEntries([])} onShowMe={showUpdates} />}
       {(showSuperNotice || updateStep?.id === 'new-super') && (
         <SuperTestCallout key={superNoticeKey} subject={selectedSubject.id === 'bio' ? 'Biology' : selectedSubject.title}
@@ -8366,9 +8399,8 @@ export default function App() {
                 <Hammer className="h-4 w-4" /> Stages
               </button>
               <button
-                onClick={startDailyTest}
-                disabled={!dailyQuestions.length}
-                title={dailyQuestions.length ? undefined : 'No daily questions for this year yet'}
+                data-update="daily" onClick={startDailyTest}
+                aria-haspopup={dailyAvailable ? undefined : 'dialog'}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold ${
                   view === 'daily'
                     ? activeTheme.button + ' text-white'
@@ -8752,8 +8784,7 @@ export default function App() {
               <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
                 <button
                   onClick={startDailyTest}
-                  disabled={!dailyQuestions.length}
-                  title={dailyQuestions.length ? undefined : 'No daily questions for this year yet'}
+                  aria-haspopup={dailyAvailable ? undefined : 'dialog'}
                   className="rounded-3xl border border-zinc-800 bg-zinc-900 p-5 text-left transition hover:bg-zinc-800 active:scale-[0.99]"
                 >
                   <div className="flex items-center justify-between gap-4">
@@ -8765,23 +8796,24 @@ export default function App() {
                         </h3>
                       </div>
                       <p className="mt-2 text-sm leading-6 text-zinc-400">
-                        Keep your recall sharp with a different mixed test every
-                        time you open Daily.
+                        {dailyAvailable
+                          ? 'Keep your recall sharp with a different mixed test every time you open Daily.'
+                          : `No ${selectedSection} questions for ${selectedSubject.title} yet. Choose an available test.`}
                       </p>
                       <div
                         className={`mt-4 inline-flex rounded-2xl px-4 py-2 text-sm font-black text-white ${activeTheme.button}`}
                       >
-                        Start Daily Test
+                        {dailyAvailable ? 'Start Daily Test' : 'Choose a Daily Test'}
                       </div>
                     </div>
                     <div
                       className={`flex h-24 w-24 shrink-0 flex-col items-center justify-center rounded-full ${activeTheme.soft} ${activeTheme.accent}`}
                     >
                       <Shuffle className="h-8 w-8" />
-                      <span className="mt-1 text-xl font-black">10</span>
-                      <span className="text-[10px] font-bold uppercase tracking-widest">
-                        Questions
-                      </span>
+                      {dailyAvailable && <>
+                        <span className="mt-1 text-xl font-black">{dailyQuestions.length}</span>
+                        <span className="text-[10px] font-bold uppercase tracking-widest">Questions</span>
+                      </>}
                     </div>
                   </div>
                 </button>
@@ -8840,6 +8872,7 @@ export default function App() {
             </section>
           )}
 
+          {view === 'dailyPreview' && dailyChooser}
           {view === 'biologyPreview' && (
             <section data-update="bio-preview" className="mx-auto mt-6 max-w-3xl rounded-3xl border border-zinc-800 bg-zinc-900 p-5">
               <h2 className="mb-4 text-2xl font-black text-white">Year 11 · Biology stages</h2>
@@ -8886,8 +8919,7 @@ export default function App() {
 
                 <button
                   onClick={startDailyTest}
-                  disabled={!dailyQuestions.length}
-                  title={dailyQuestions.length ? undefined : 'No daily questions for this year yet'}
+                  aria-haspopup={dailyAvailable ? undefined : 'dialog'}
                   className="w-full rounded-3xl border border-orange-400/40 bg-orange-400/10 p-5 text-left transition hover:bg-orange-400/15 active:scale-[0.99]"
                 >
                   <div className="flex items-center justify-between gap-4">
@@ -8896,11 +8928,12 @@ export default function App() {
                         Daily Test
                       </p>
                       <h3 className="mt-1 text-xl font-black text-white">
-                        Random {selectedSubject.title} recall
+                        {dailyAvailable ? `Random ${selectedSubject.title} recall` : 'Choose a Daily Test'}
                       </h3>
                       <p className="mt-2 text-sm text-zinc-400">
-                        10 mixed questions from this subject, reshuffled every
-                        time.
+                        {dailyAvailable
+                          ? `${dailyQuestions.length} mixed questions from this subject, reshuffled every time.`
+                          : `No ${selectedSection} questions for ${selectedSubject.title} yet. See which tests are available.`}
                       </p>
                     </div>
                     <Shuffle className="h-6 w-6 text-orange-300" />
@@ -9065,7 +9098,7 @@ export default function App() {
                         Mark Daily Test
                       </button>
                       <button
-                        onClick={startDailyTest}
+                        onClick={beginDailyTest}
                         className="inline-flex items-center rounded-2xl border border-zinc-700 bg-zinc-900 px-5 py-3 font-bold text-zinc-100 hover:bg-zinc-800 active:scale-[0.99]"
                       >
                         <RotateCcw className="mr-2 h-4 w-4" /> Reset

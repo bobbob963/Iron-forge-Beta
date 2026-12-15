@@ -39,7 +39,7 @@ export default function ReleaseDialog({ entries, onDismiss, onShowMe }: ReleaseD
         </button>
       </header>
       <div className="release-history" role="region" aria-label="Update history" tabIndex={0}>
-        {entries.map(({ id, date, changes }, index) => (
+        {entries.map(({ id, date, changes, report }, index) => (
           <section key={id} aria-labelledby={'release-' + id}>
             <h3 id={'release-' + id}>
               <span>Update {id.split('.')[1]}</span>
@@ -57,6 +57,19 @@ export default function ReleaseDialog({ entries, onDismiss, onShowMe }: ReleaseD
                 </li>
               ))}
             </ul>
+            {report && (
+              <details className="release-report">
+                <summary>Full report · {date}</summary>
+                <dl>
+                  {report.map(item => (
+                    <div key={item.title}>
+                      <dt>{item.title}</dt>
+                      <dd>{item.detail}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
+            )}
           </section>
         ))}
       </div>

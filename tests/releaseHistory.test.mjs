@@ -48,7 +48,7 @@ test('a first visit or an unknown old marker gets all available highlights', asy
 });
 
 test('return visits include only missed updates and the batch is stable until shown', async t => {
-  for (const [marker, count] of [[initial.id, 2], [previous.id, 1], [latest.id, 0]]) {
+  for (const [count, { id: marker }] of releases.entries()) {
     const local = storage(marker);
     const page = await openPage(t, local);
     const missed = page.getMissedReleases();
@@ -91,4 +91,14 @@ test('when both stores are blocked, a visit can still remember and replay the up
   page.rememberRelease();
   assert.deepEqual(page.getMissedReleases(), []);
   assert.equal(page.releases.length, releases.length);
+});
+
+test('Update 4 includes the Daily walkthrough and a complete optional report', () => {
+  const daily = releases.find(entry => entry.id === '2026-12-15.4');
+  assert.deepEqual(getUpdateStops([daily]), ['daily']);
+  assert.equal(getUpdateStops(releases).filter(stop => stop === 'daily').length, 1);
+  const report = daily.report.map(item => item.title).join(' ');
+  for (const section of ['Daily Tests', 'Biology', 'Holiday', 'Super Test', 'mistakes', '52 new', 'Themes', 'Update notes']) {
+    assert.ok(report.includes(section), section);
+  }
 });

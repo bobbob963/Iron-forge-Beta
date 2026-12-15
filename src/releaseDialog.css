@@ -124,6 +124,26 @@ html:has(.release-dialog[open]) { overflow: hidden; }
 .release-dialog li svg { flex-shrink: 0; margin-top: .1rem; color: #ffb076; }
 .release-dialog h4 { font-weight: 720; line-height: 1.35; }
 .release-dialog li p { margin-top: .2rem; color: #bec4ce; font-size: .9rem; line-height: 1.45; }
+.release-report {
+  margin-bottom: .8rem;
+  border: 1px solid #3b4653;
+  border-radius: .9rem;
+  background: #1d242d;
+}
+.release-report summary {
+  padding: .85rem 1rem;
+  cursor: pointer;
+  font-size: .9rem;
+  font-weight: 750;
+  color: #cee6ff;
+  border-radius: inherit;
+}
+.release-report summary:hover { background: #26323e; }
+.release-report summary:focus-visible { outline: 2px solid #ffce94; }
+.release-report dl { padding: 0 1rem .25rem; }
+.release-report dl div { padding: .8rem 0; border-top: 1px solid #39434e; }
+.release-report dt { font-weight: 750; font-size: .95rem; }
+.release-report dd { margin-top: .25rem; font-size: .9rem; line-height: 1.55; color: #c6d1dc; }
 .release-dialog footer {
   display: flex;
   flex-shrink: 0;

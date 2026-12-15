@@ -1,15 +1,65 @@
-import { Compass, Microscope, Monitor, Palette, Pause, Sailboat, Target, Trophy, type LucideIcon } from 'lucide-react';
+import { Compass, Microscope, Monitor, Palette, Pause, Sailboat, Shuffle, Target, Trophy, type LucideIcon } from 'lucide-react';
 
-export type UpdateStop = 'super' | 'updates' | 'biology' | 'gallery' | 'effects' | 'calm';
+export type UpdateStop = 'daily' | 'super' | 'updates' | 'biology' | 'gallery' | 'effects' | 'calm';
 export type Release = {
   id: string;
   date: string;
+  report?: { title: string; detail: string }[];
   changes: { stop: UpdateStop; icon: LucideIcon; title: string; detail: string }[];
 };
 
 // Prepend only new highlights. Keep old entries and their YYYY-MM-DD.sequence IDs
 // intact so a returning visitor sees everything added since their last visit.
 export const releases: Release[] = [
+  {
+    id: '2026-12-15.4',
+    date: '15 December 2026',
+    changes: [
+      {
+        stop: 'daily', icon: Shuffle,
+        title: 'Daily works across years',
+        detail: 'Open Daily from the control bar, Home or Stages. If your subject has no questions for this year, choose an available test. Each new test shuffles the questions, even after a reload.',
+      },
+    ],
+    report: [
+      {
+        title: 'Daily Tests',
+        detail: 'All ten Year 10 EOYs subjects and Year 11 Biology have 10-question tests. For other Year 11 subjects, switch to the same subject in Year 10 or choose Year 11 Biology if it’s on your list. Cancel keeps your selection. Marking records your score for the test you chose. Reset gives you a new mix.',
+      },
+      {
+        title: 'Biology Christmas Revision',
+        detail: 'Year 11 → Bio → Stages has two Recommended groups. Topic 1 has 12 stages and Topic 2 has five. Start either one. Together they cover 84 checklist points with book references, 34 multiple-choice questions and 17 written questions. Open Stage notes after marking.',
+      },
+      {
+        title: 'Holiday revision',
+        detail: 'General includes reminders to try the Biology practice paper, mark it, check weak areas and revisit Topics 3, 4 and 5. You’ll also find a OneNote reminder for Biology, Chemistry, English, History, Maths, PE and Physics. Topics 4 and 5 are reminders only.',
+      },
+      {
+        title: 'Super Test!!!',
+        detail: 'Unlock every stage in your subject and year to see a pop-up beside Stages. Start there or dismiss it and return through Stages. The separate control bar button is gone. A perfect score gives you the option to reset those stages.',
+      },
+      {
+        title: 'Practice based on your mistakes',
+        detail: 'Questions you miss in stages, matching Daily questions and Super Tests can return with a Review label. Correct retries lower their priority. Older scores can’t identify individual mistakes. Turn on saving to keep new results between visits.',
+      },
+      {
+        title: '52 new exam-style questions',
+        detail: 'There are four for each Year 10 subject and 12 across Year 11 Biology Topics 1–3. A Year 11 Biology Super Test normally includes seven exam-style questions out of 25. Your paper stays the same while you work. Retry builds another mix.',
+      },
+      {
+        title: 'Themes and effects',
+        detail: 'Filter the 11 illustrated themes, preview locked designs and see your unlock progress. Unlock Cherry Blossom and Ocean for custom colours. Calm mode pauses motion. Default keeps its black and orange, Cyber has a simpler skyline and Ocean’s boat sails above the fish.',
+      },
+      {
+        title: 'Japan and Gold',
+        detail: 'In Japan, hold your pointer in the car’s path for five seconds to make it jump. In Gold, move towards the thief to make it dodge.',
+      },
+      {
+        title: 'Update notes and tours',
+        detail: 'What’s new groups missed updates on your next visit. Show me highlights the changes on screen. Use Back, Next or Esc without changing your scores or tutorial progress. Settings → What’s new reopens the full history and tour.',
+      },
+    ],
+  },
   {
     id: '2026-12-15.3',
     date: '15 December 2026',

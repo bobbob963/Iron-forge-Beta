@@ -1,7 +1,7 @@
 import type { TourStep } from './ForgeTour';
 import type { UpdateStop } from './releaseNotes';
 
-type Step = TourStep & { view: 'home' | 'stages' | 'themes' | 'settings' | 'biologyPreview' };
+type Step = TourStep & { view: 'home' | 'stages' | 'themes' | 'settings' | 'biologyPreview' | 'daily' | 'dailyPreview' };
 export type UpdateWalk = { steps: Step[]; index: number; scroll: number };
 
 export function updateSteps(stops: UpdateStop[], hasStages: boolean): Step[] {
@@ -21,6 +21,18 @@ export function updateSteps(stops: UpdateStop[], hasStages: boolean): Step[] {
         : 'This year has no stages for this subject yet. Try a subject with stages to get exam-style questions and another go at past mistakes.',
     });
   }
+  if (stops.includes('daily')) steps.push({
+    id: 'new-daily', view: 'home', target: '[data-update="daily"]', action: 'click',
+    title: 'Open Daily',
+    instruction: 'Click Daily to preview your test. You can also start from Home or Stages. This tour won’t start the clock or change your scores.',
+  }, {
+    id: 'new-daily-test', view: hasStages ? 'daily' : 'dailyPreview', action: 'continue',
+    target: hasStages ? '[data-tour="daily-intro"]' : '[data-update="daily-preview"]',
+    title: hasStages ? 'A fresh mix of 10 questions' : 'Choose an available test',
+    instruction: hasStages
+      ? 'Check the subject and year here. Mark Daily Test saves your score to that selection. Reset gives you a new mix, even after a reload.'
+      : 'When this year has no questions for your subject, you’ll see available tests here. Choose one to switch and start, or cancel to keep your current selection.',
+  });
   if (stops.includes('biology')) steps.push({
     id: 'new-biology', view: 'biologyPreview', action: 'continue', target: '[data-update="bio-preview"]',
     title: 'Christmas Revision',
