@@ -4,12 +4,15 @@ import { formatRevisionDuration } from './revisionDuration';
 import { mondayStart } from './revisionActivity';
 import type { RecallPoint } from './revisionResults';
 import './revisionStats.css';
+import { TopicChart } from './TopicChart';
+import type { TopicStage } from './topicAccuracy';
 
 type WeekProps = { year: string; sessions: number; seconds: number; lifetimeSeconds: number };
 type SubjectStatsProps = {
   year: string; subject: string; weeklySessions: number; weeklySeconds: number; lifetimeSeconds: number;
   yearWeeklySessions: number; yearWeeklySeconds: number; yearLifetimeSeconds: number;
   recallHistory: readonly RecallPoint[];
+  stages: readonly TopicStage[];
   stageProgress: { unlocked: number; total: number };
 };
 
@@ -146,6 +149,7 @@ export function SubjectStats(props: SubjectStatsProps) {
       </summary>
       {expanded && <div className="revision-disclosure-body revision-stats-body">
         <Totals sessions={weeklySessions} seconds={weeklySeconds} lifetimeSeconds={lifetimeSeconds} stageProgress={props.stageProgress} />
+        <TopicChart stages={props.stages} history={recallHistory} />
         <RecallChart key={`${subject}/${year}`} history={recallHistory} />
         <WeeklyRevisionSummary year={year} sessions={yearWeeklySessions} seconds={yearWeeklySeconds} lifetimeSeconds={yearLifetimeSeconds} />
       </div>}

@@ -1,7 +1,7 @@
 import type { TourStep } from './ForgeTour';
 import type { UpdateStop } from './releaseNotes';
 
-type Step = TourStep & { view: 'home' | 'stages' | 'themes' | 'settings' | 'biologyPreview' | 'daily' | 'dailyPreview' | 'explanationPreview' };
+type Step = TourStep & { view: 'home' | 'stages' | 'themes' | 'settings' | 'biologyPreview' | 'daily' | 'dailyPreview' | 'topicPreview' | 'explanationPreview' };
 export type UpdateWalk = { steps: Step[]; index: number; scroll: number };
 
 export function updateSteps(stops: UpdateStop[], hasStages: boolean): Step[] {
@@ -32,6 +32,11 @@ export function updateSteps(stops: UpdateStop[], hasStages: boolean): Step[] {
     instruction: hasStages
       ? 'Check the subject and year here. Mark Daily Test saves your score to that selection. Reset gives you a new mix, even after a reload.'
       : 'When this year has no questions for your subject, you’ll see available tests here. Choose one to switch and start, or cancel to keep your current selection.',
+  });
+  if (stops.includes('topics')) steps.push({
+    id: 'new-topics', view: 'topicPreview', action: 'continue', target: '[data-update="topic-preview"]',
+    title: 'Compare your topics',
+    instruction: 'In this example, Topic 2 needs the most work. Open General → Stats for your own chart. Select a topic to see its stages, or choose Strongest first to see what’s going well.',
   });
   if (stops.includes('explanations')) steps.push({
     id: 'new-explanations', view: 'explanationPreview', action: 'continue', target: '[data-update="explanation-preview"]',

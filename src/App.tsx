@@ -20,6 +20,7 @@ import { getTourSteps, readTour, rememberTour, tourView, type TourCheckpoint } f
 import { formatClock, isRevisionView, timerMinutes, useRevisionClock } from './revisionClock';
 import { countStagesForYear, mergeRecallHistory, readRecallHistory, stageCountLabel } from './revisionResults';
 import { SubjectStats, WeeklyRevisionSummary } from './RevisionStats';
+import { TopicChartPreview } from './TopicChart';
 import { paletteStyle, useThemePalettes } from './themeColours';
 import ThemeGallery from './ThemeGallery';
 import { useFullBackgrounds } from './fullBackgrounds';
@@ -8889,7 +8890,7 @@ export default function App() {
               />
               <SubjectStats key={`${selectedSubject.id}:${selectedSection}`} year={selectedSection} subject={selectedSubject.title}
                 weeklySessions={subjectActivity.weekSessions} weeklySeconds={subjectActivity.weekSeconds}
-                lifetimeSeconds={subjectActivity.lifetimeSeconds} recallHistory={currentHistory}
+                lifetimeSeconds={subjectActivity.lifetimeSeconds} recallHistory={currentHistory} stages={sectionTopics}
                 stageProgress={yearStages.bySubject[selectedSubject.id]}
                 yearWeeklySessions={yearActivity.weekSessions} yearWeeklySeconds={yearActivity.weekSeconds}
                 yearLifetimeSeconds={yearActivity.lifetimeSeconds} />
@@ -8897,6 +8898,7 @@ export default function App() {
           )}
 
           {view === 'dailyPreview' && dailyChooser}
+          {view === 'topicPreview' && <TopicChartPreview />}
           {view === 'explanationPreview' && <ExplanationPreview stage={biologyTopics12Stages[0]} />}
           {view === 'biologyPreview' && (
             <section data-update="bio-preview" className="mx-auto mt-6 max-w-3xl rounded-3xl border border-zinc-800 bg-zinc-900 p-5">

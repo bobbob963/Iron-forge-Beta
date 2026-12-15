@@ -1,6 +1,6 @@
-import { CircleHelp, Compass, Maximize2, Microscope, Monitor, Palette, Pause, Sailboat, Shuffle, Target, Trophy, type LucideIcon } from 'lucide-react';
+import { ChartBar, CircleHelp, Compass, Maximize2, Microscope, Monitor, Palette, Pause, Sailboat, Shuffle, Target, Trophy, type LucideIcon } from 'lucide-react';
 
-export type UpdateStop = 'explanations' | 'background' | 'daily' | 'super' | 'updates' | 'biology' | 'gallery' | 'effects' | 'calm';
+export type UpdateStop = 'topics' | 'explanations' | 'background' | 'daily' | 'super' | 'updates' | 'biology' | 'gallery' | 'effects' | 'calm';
 export type Release = {
   id: string;
   date: string;
@@ -11,6 +11,17 @@ export type Release = {
 // Prepend only new highlights. Keep old entries and their YYYY-MM-DD.sequence IDs
 // intact so a returning visitor sees everything added since their last visit.
 export const releases: Release[] = [
+  {
+    id: '2026-12-15.7',
+    date: '15 December 2026',
+    changes: [
+      {
+        stop: 'topics', icon: ChartBar,
+        title: 'Compare your topics',
+        detail: 'Open General → Stats to see your accuracy by topic. The lowest scores come first. Choose Strongest first to reverse the order, or open a topic to compare individual stages. Each bar shows how many questions you got right out of those you answered.',
+      },
+    ],
+  },
   {
     id: '2026-12-15.6',
     date: '15 December 2026',
