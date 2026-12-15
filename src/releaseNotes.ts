@@ -1,6 +1,6 @@
-import { ChartBar, CircleHelp, Compass, Timer, Maximize2, Microscope, Monitor, Palette, Pause, Sailboat, Shuffle, Target, Trophy, type LucideIcon } from 'lucide-react';
+import { Waypoints, ChartBar, CircleHelp, Compass, Timer, Maximize2, Microscope, Monitor, Palette, Pause, Sailboat, Shuffle, Target, Trophy, type LucideIcon } from 'lucide-react';
 
-export type UpdateStop = 'clock' | 'topics' | 'explanations' | 'background' | 'daily' | 'super' | 'updates' | 'biology' | 'gallery' | 'effects' | 'calm';
+export type UpdateStop = 'knowledge' | 'clock' | 'topics' | 'explanations' | 'background' | 'daily' | 'super' | 'updates' | 'biology' | 'gallery' | 'effects' | 'calm';
 export type Release = {
   id: string;
   date: string;
@@ -11,6 +11,17 @@ export type Release = {
 // Prepend only new highlights. Keep old entries and their YYYY-MM-DD.sequence IDs
 // intact so a returning visitor sees everything added since their last visit.
 export const releases: Release[] = [
+  {
+    id: '2026-12-15.9',
+    date: '15 December 2026',
+    changes: [
+      {
+        stop: 'knowledge', icon: Waypoints,
+        title: 'Search General knowledge',
+        detail: 'In General, search the notes for your subject and year by title, keyword or specification reference. Hover over a dot to see connections, open it to read the note, or choose List to browse by topic. Year 10 stage notes are now searchable too.',
+      },
+    ],
+  },
   {
     id: '2026-12-15.8',
     date: '15 December 2026',

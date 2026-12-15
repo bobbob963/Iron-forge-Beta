@@ -50,7 +50,7 @@ export function getTourSteps(subject: string, year: string, practice: Stage, has
     click('mark', 'mark', 'Strike the Anvil', 'Click the marking button to check your answer.'),
     read('result', 'practice-result', 'Read your feedback', 'Score 100% to unlock the next stage. Unlock them all to see Super Test beside Stages. It mixes questions you missed with exam-style practice.', hasStages ? 'Explore Daily Test' : 'Find revision notes'),
     ...(hasStages ? [read('daily', 'daily-intro', 'Mix up your practice', 'Daily Test draws questions from across your selected year. After the tour, the clock runs while you work on questions and pauses when you mark them.', 'Find revision notes')] : []),
-    read('general', 'general-notes', 'Find help between tests', 'General holds your subject notes and links to past papers. Come here to review a topic before trying again.', 'Explore themes'),
+    read('general', 'general-notes', 'Find help between tests', 'Search General for a keyword or topic. Open a dot on the graph to read a note, or switch to List to browse your notes and exam links.', 'Explore themes'),
     read('themes', 'equipped-theme', 'Make the Forge yours', 'This is your equipped theme. Stage unlocks earn more looks, and unlocking Cherry Blossom and Ocean opens the colour picker. You can revisit this tour in Settings.', 'Finish tour'),
   ];
 }

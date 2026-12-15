@@ -2,6 +2,8 @@ import './revisionPalettes.css';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CyberThemeBackground, GodThemeBackground, JapanCarOverlay, JapanThemeBackground, VolcanoThemeBackground } from './ForgeScenes';
 import StageTopicList from './StageTopicList';
+import GeneralHub from './GeneralHub';
+import { buildLibrary } from './knowledge';
 import { formatRevisionDuration } from './revisionDuration';
 import BreakCountdown from './BreakCountdown';
 import CreatorAccessDialog from './CreatorAccessDialog';
@@ -6633,58 +6635,6 @@ function getOcrPastPaperSection(subject, selectedSection) {
   };
 }
 
-type GeneralNotesSection = { title: string; points: string[]; buttonLabel?: string; buttonUrl?: string };
-
-function GeneralHub({ selectedSubject, sections = [], touring = false }: {
-  selectedSubject: { title: string };
-  sections?: GeneralNotesSection[];
-  touring?: boolean;
-}) {
-  return (
-    <details key={touring ? 'tour' : 'notes'} open={touring || undefined} className="revision-disclosure">
-      <summary aria-label="General knowledge" className="revision-disclosure-heading">
-        <LibraryBig className="revision-disclosure-icon" aria-hidden="true" />
-        <h2>General knowledge</h2>
-        <span className="revision-disclosure-context">{selectedSubject.title}</span>
-        <ChevronDown className="revision-disclosure-chevron" aria-hidden="true" />
-      </summary>
-      <div className="revision-disclosure-body grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {sections.map((section, index) => (
-          <div
-            key={section.title}
-            data-tour={index === 0 ? 'general-notes' : undefined}
-            className="rounded-3xl border border-zinc-800 bg-zinc-950 p-5"
-          >
-            <h3 className="text-xl font-black text-white">{section.title}</h3>
-            <div className="mt-4 space-y-3">
-              {section.points.map((point, index) => (
-                <div
-                  key={index}
-                  className="flex gap-3 text-sm leading-6 text-zinc-300"
-                >
-                  <ListChecks className="mt-1 h-4 w-4 shrink-0 text-orange-300" />
-                  <span>{point}</span>
-                </div>
-              ))}
-            </div>
-
-            {section.buttonUrl && (
-              <a
-                href={section.buttonUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-5 inline-flex rounded-2xl border border-orange-400/40 px-4 py-2 text-sm font-black text-orange-200 transition hover:bg-orange-400/10"
-              >
-                {section.buttonLabel || 'Open link'}
-              </a>
-            )}
-          </div>
-        ))}
-      </div>
-    </details>
-  );
-}
-
 function ProgressRing({ value, label = 'Recall' }: { value: number | null; label?: string }) {
   const radius = 42;
   const circumference = 2 * Math.PI * radius;
@@ -7190,7 +7140,7 @@ export default function App() {
     );
   }, [selectedSubject, selectedSection]);
 
-  const sectionGeneralContent = [
+  const knowledge = useMemo(() => buildLibrary(sectionTopics, [
     ...(selectedSection === 'Year 11' && selectedSubject.id === 'bio' ? [{
       title: 'Biology holiday revision',
       points: [
@@ -7203,10 +7153,9 @@ export default function App() {
       title: 'Holiday OneNote review',
       points: ['Go through your Biology, Chemistry, English, History, Maths, PE and Physics class notebooks.'],
     }] : []),
-    ...(selectedSection === 'Year 10 EOYs' ? generalContent[selectedSubject.id] || [] :
-      sectionTopics.map(topic => ({ title: topic.topicGroup + " · " + topic.title, points: topic.notes }))),
+    ...(selectedSection === 'Year 10 EOYs' ? generalContent[selectedSubject.id] || [] : []),
     getOcrPastPaperSection(selectedSubject, selectedSection),
-  ];
+  ], selectedSection), [sectionTopics, selectedSubject, selectedSection]);
 
   useEffect(() => {
     if (
@@ -8904,9 +8853,11 @@ export default function App() {
             <section className="mt-6 space-y-4">
               <GeneralHub
                 key={`${selectedSubject.id}:${selectedSection}:${Boolean(tour)}`}
-                selectedSubject={selectedSubject}
-                sections={sectionGeneralContent}
+                subject={selectedSubject.title}
+                year={selectedSection}
+                notes={knowledge}
                 touring={Boolean(tour)}
+                preview={updateStep?.id === 'new-knowledge'}
               />
               <SubjectStats key={`${selectedSubject.id}:${selectedSection}`} year={selectedSection} subject={selectedSubject.title}
                 weeklySessions={subjectActivity.weekSessions} weeklySeconds={subjectActivity.weekSeconds}

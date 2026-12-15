@@ -38,6 +38,11 @@ export function updateSteps(stops: UpdateStop[], hasStages: boolean): Step[] {
     title: 'Your clock pauses here',
     instruction: 'This is an example. General, Stats and marked answers keep your time on hold. Open a test to start. After a minute without input, scroll through the questions, answer one or choose Resume.',
   });
+  if (stops.includes('knowledge')) steps.push({
+    id: 'new-knowledge', view: 'general', action: 'continue', target: '[data-update="knowledge-preview"]',
+    title: 'Search General knowledge',
+    instruction: 'In General, press / to search your notes. Hover over a dot to see what connects to it. Open a note or choose List to browse by topic. Your clock stays paused while you read.',
+  });
   if (stops.includes('topics')) steps.push({
     id: 'new-topics', view: 'topicPreview', action: 'continue', target: '[data-update="topic-preview"]',
     title: 'Compare your topics',
