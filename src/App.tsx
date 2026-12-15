@@ -7180,6 +7180,18 @@ export default function App() {
   }, [selectedSubject, selectedSection]);
 
   const sectionGeneralContent = [
+    ...(selectedSection === 'Year 11' && selectedSubject.id === 'bio' ? [{
+      title: 'Biology holiday revision',
+      points: [
+        'Topics 1 and 2: try the practice paper independently, then use the mark scheme to identify points to revisit.',
+        'Use your specification checklist and CGP guide to revise weaker areas. Check your terminology against the glossary and try a question in an unfamiliar context.',
+        'Additional revision: go back over Topic 3, Topic 4 and Topic 5.',
+      ],
+    }] : []),
+    ...(selectedSection === 'Year 11' && ['bio', 'chemistry', 'english-language', 'english-literature', 'history', 'pe', 'physics'].includes(selectedSubject.id) ? [{
+      title: 'Holiday OneNote review',
+      points: ['Go through your Biology, Chemistry, English, History, Maths, PE and Physics class notebooks.'],
+    }] : []),
     ...(selectedSection === 'Year 10 EOYs' ? generalContent[selectedSubject.id] || [] :
       sectionTopics.map(topic => ({ title: topic.title, points: topic.notes }))),
     getOcrPastPaperSection(selectedSubject, selectedSection),
