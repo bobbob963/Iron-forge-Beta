@@ -102,3 +102,10 @@ test('Update 4 includes the Daily walkthrough and a complete optional report', (
     assert.ok(report.includes(section), section);
   }
 });
+
+test('returning from Update 4 highlights just the new theme setting', async t => {
+  const { getMissedReleases } = await openPage(t, storage('2026-12-15.4'));
+  const newEntries = getMissedReleases().filter(r => r.id === '2026-12-15.5');
+  assert.deepEqual(getUpdateStops(newEntries), ['background']);
+  assert.equal(getUpdateStops(releases).filter(stop => stop === 'background').length, 1);
+});

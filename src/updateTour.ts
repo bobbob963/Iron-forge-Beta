@@ -48,6 +48,11 @@ export function updateSteps(stops: UpdateStop[], hasStages: boolean): Step[] {
     title: 'See the new effects',
     instruction: 'The boat moves above the fish in Ocean Forge. In Japan, hold your pointer in the car’s path for five seconds. In Gold, move towards the thief to make it dodge.',
   });
+  if (stops.includes('background')) steps.push({
+    id: 'new-background', view: 'themes', action: 'continue', target: '[data-update="full-background"]',
+    title: 'Fill the screen with your theme',
+    instruction: 'Apply an unlocked illustrated theme, then use this switch to fill the window with its artwork. View artwork shows the scene on its own. Turn the switch off to return to the smaller header. Default Forge stays as it is.',
+  });
   if (stops.includes('calm')) steps.push({
     id: 'new-calm', view: 'themes', action: 'continue', target: '.theme-heading [aria-label="Calm mode"]',
     title: 'Pause the movement', instruction: 'Use Calm mode when you want a still background. The setting is saved in this browser.',

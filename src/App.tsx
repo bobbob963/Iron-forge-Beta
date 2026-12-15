@@ -20,6 +20,7 @@ import { countStagesForYear, mergeRecallHistory, readRecallHistory, stageCountLa
 import { SubjectStats, WeeklyRevisionSummary } from './RevisionStats';
 import { paletteStyle, useThemePalettes } from './themeColours';
 import ThemeGallery from './ThemeGallery';
+import { useFullBackgrounds } from './fullBackgrounds';
 import { ThemeLandscape } from './ThemeLandscape';
 import { biologyTopics12Stages } from './biologyTopics12';
 import { biologyTopic3Stages } from './biologyTopic3';
@@ -7041,6 +7042,7 @@ export default function App() {
     savedProgress?.themeActions || {}
   );
   const { palettes, save: savePalette } = useThemePalettes();
+  const { isFull, setFull } = useFullBackgrounds();
   const [calm, setCalm] = useState(() => {
     try { return localStorage.getItem('ironForgeCalm') === 'true'; }
     catch { return false; }
@@ -7544,6 +7546,7 @@ export default function App() {
     themes.find(
       (theme) => theme.id === activeThemeId && isThemeUnlocked(theme)
     ) || themes[0];
+  const fullBackground = selectedTheme.id !== 'forge' && isFull(selectedTheme.id);
   const paletteUnlocked = unlockedThemeIds.includes('cherry') && unlockedThemeIds.includes('ocean');
   const colours = (paletteUnlocked && palettes[selectedTheme.id]) || {};
   const activeTheme = {
@@ -7709,8 +7712,14 @@ export default function App() {
       style={paletteStyle(colours)}
       data-forge-theme={activeTheme.id}
       data-calm={calm}
+      data-full-background={fullBackground}
       className={`relative min-h-screen overflow-clip ${activeTheme.bg} text-zinc-100 ${activeTheme.id}-theme ${colours.primary ? 'has-custom-primary' : ''} ${colours.secondary ? 'has-custom-secondary' : ''}`}
     >
+      {fullBackground && (
+        <div className="theme-full-background" aria-hidden="true">
+          <ThemeLandscape id={activeTheme.id} />
+        </div>
+      )}
       {!calm && <>
         <ThemeBackground activeThemeId={activeTheme.id} volcanoEruptionKey={volcanoEruptionKey} />
         {activeTheme.id === 'cherry' && <CherryPetalsOverlay />}
@@ -7719,7 +7728,7 @@ export default function App() {
           <JapanCarOverlay onJumpUnlock={() => unlockThemeAction('japanCarJumped')} />
         )}
       </>}
-      {activeTheme.id !== 'forge' && view !== 'themes' && <div className="theme-horizon"><ThemeLandscape id={activeTheme.id} /></div>}
+      {!fullBackground && activeTheme.id !== 'forge' && view !== 'themes' && <div className="theme-horizon"><ThemeLandscape id={activeTheme.id} /></div>}
       {creatorAccessOpen && canOpenCreatorAccess && (
         <CreatorAccessDialog onCancel={() => setCreatorAccessOpen(false)} onUnlock={() => {
           setAllThemesUnlocked(true);
@@ -8885,6 +8894,7 @@ export default function App() {
               stageCount={totalForgedStages} recall={recallPercentage}
               onApply={setActiveThemeId} colours={colours} paletteUnlocked={paletteUnlocked}
               onChange={next => { if (paletteUnlocked) savePalette(selectedTheme.id, next); }}
+              fullBackground={fullBackground} onFullBackgroundChange={value => setFull(activeTheme.id, value)}
               calm={calm} onCalmChange={changeCalmMode} />
           )}
 

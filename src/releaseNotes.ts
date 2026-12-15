@@ -1,6 +1,6 @@
-import { Compass, Microscope, Monitor, Palette, Pause, Sailboat, Shuffle, Target, Trophy, type LucideIcon } from 'lucide-react';
+import { Compass, Maximize2, Microscope, Monitor, Palette, Pause, Sailboat, Shuffle, Target, Trophy, type LucideIcon } from 'lucide-react';
 
-export type UpdateStop = 'daily' | 'super' | 'updates' | 'biology' | 'gallery' | 'effects' | 'calm';
+export type UpdateStop = 'background' | 'daily' | 'super' | 'updates' | 'biology' | 'gallery' | 'effects' | 'calm';
 export type Release = {
   id: string;
   date: string;
@@ -11,6 +11,17 @@ export type Release = {
 // Prepend only new highlights. Keep old entries and their YYYY-MM-DD.sequence IDs
 // intact so a returning visitor sees everything added since their last visit.
 export const releases: Release[] = [
+  {
+    id: '2026-12-15.5',
+    date: '15 December 2026',
+    changes: [
+      {
+        stop: 'background', icon: Maximize2,
+        title: 'Full-screen backgrounds',
+        detail: 'Choose an illustrated theme, then turn on Full-screen background beside Calm mode. Your browser remembers the setting for each theme. Choose View artwork to see the whole scene on its own. Default Forge keeps its classic look.',
+      },
+    ],
+  },
   {
     id: '2026-12-15.4',
     date: '15 December 2026',

@@ -364,3 +364,139 @@
   .theme-toolbar { gap: .5rem; }
   .theme-toolbar button { padding-inline: .46rem; }
 }
+
+/* Full-screen is an opt-in size for the same art used in the preview. */
+.theme-display {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: .45rem .65rem;
+}
+.theme-display button:disabled { opacity: .64; border-color: var(--theme-line); }
+#background-help {
+  flex-basis: 100%;
+  font-size: .8rem;
+  color: var(--color-zinc-400);
+  text-align: right;
+}
+@media (max-width: 920px) {
+  .theme-heading { flex-direction: column; align-items: flex-start; }
+  .theme-display { justify-content: flex-start; }
+  #background-help { text-align: left; }
+}
+.theme-full-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+}
+.theme-full-background .theme-landscape { width: 100%; height: 100%; display: block; }
+.theme-full-background::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, #0b0b1812 28%, #0c0d201f 66%, #0c102538);
+}
+/* Let the illustration replace only the opaque backdrops. The original
+   effects are separate layers in front of it, beneath the study controls. */
+[data-full-background=true] :is(.floral-backdrop, .forge-scene, .ocean-theme-sky,
+  .arctic-theme-bg, .gold-theme-bg, .royal-theme-bg) { background: none; }
+[data-full-background=true] .ocean-depths {
+  /* The wake is at y=150 on the centred, cover-scaled 600 × 240 illustration. */
+  top: calc(50% + max(5vw, 12.5dvh) + 5px);
+  background: none;
+}
+/* Keep contrast local to the text, so the scenery remains clear around it. */
+[data-full-background=true]:not(.forge-theme) .forge-hero::after { content: none; }
+[data-full-background=true] .forge-hero > div:first-child {
+  margin-inline: min(1.15rem, 2vw);
+  position: relative;
+  isolation: isolate;
+  max-width: 34rem;
+}
+[data-full-background=true] .forge-hero > div:first-child::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: -.85rem max(-1.15rem, -2vw);
+  background: color-mix(in srgb, var(--color-zinc-950) 83%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-zinc-100) 13%, transparent);
+  border-radius: 1.5rem;
+  box-shadow: 0 .6rem 1.75rem #07072018;
+  backdrop-filter: blur(9px);
+}
+[data-full-background=true] :is(.theme-heading,.theme-toolbar,.theme-empty) {
+  position: relative;
+  isolation: isolate;
+}
+[data-full-background=true] :is(.theme-heading,.theme-toolbar,.theme-empty)::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: -.55rem -.8rem;
+  background: color-mix(in srgb, var(--color-zinc-950) 92%, transparent);
+  border: 1px solid var(--theme-line);
+  border-radius: 1.1rem;
+  box-shadow: 0 8px 28px #08071b22;
+}
+[data-full-background=true] :is(.theme-studio,.theme-tile) { box-shadow: 0 8px 28px #08071b22; }
+[data-full-background=true] article.palette-panel,
+[data-full-background=true] aside > button {
+  background-color: color-mix(in srgb, var(--color-zinc-900) 93%, var(--theme-accent));
+}
+[data-full-background=true] aside > button:enabled:hover {
+  background-color: color-mix(in srgb, var(--color-zinc-900) 84%, var(--theme-accent));
+}
+[data-full-background=true] :is(aside > h2, p[data-tour="stage-list"]) {
+  width: fit-content;
+  padding: .55rem .95rem;
+  background: var(--color-zinc-950);
+  border-radius: .9rem;
+}
+[data-full-background=true] :is(.revision-week, .forge-hero > .palette-panel) {
+  background-color: color-mix(in srgb, var(--color-zinc-900) 88%, transparent);
+  box-shadow: 0 .6rem 1.75rem #07072020;
+  backdrop-filter: blur(6px);
+}
+
+/* A native modal keeps keyboard focus out of the gallery until it closes. */
+html:has(.theme-artwork[open]) { overflow: hidden; }
+.theme-artwork {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--color-zinc-950);
+}
+.theme-artwork > svg { display: block; width: 100%; height: 100%; }
+.theme-artwork-open, .theme-artwork button {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  border: 1px solid #ffffff42;
+  border-radius: 2rem;
+  color: #fff;
+  background: #101420d9;
+  box-shadow: 0 3px 12px #08091b26;
+  font-size: .82rem;
+  font-weight: 700;
+  padding: .55rem .9rem;
+}
+.theme-artwork-open { top: 1rem; right: 1rem; }
+.theme-artwork button.theme-artwork-close { top: 1.25rem; right: 1.25rem; padding: .7rem; }
+.theme-artwork-use { bottom: 1.5rem; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.theme-artwork-open:hover, .theme-artwork button:hover { background: #101420; }
+.theme-artwork button:focus-visible { outline: 3px solid white; outline-offset: 3px; }

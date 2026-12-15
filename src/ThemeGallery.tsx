@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Eye, Lock, Pause, Play, X } from 'lucide-react';
+import { Check, Eye, Lock, Maximize2, Pause, Play, X } from 'lucide-react';
 import ThemePalette from './ThemePalette';
 import type { Colours } from './themeColours';
 import { ThemeLandscape } from './ThemeLandscape';
@@ -25,6 +25,8 @@ type Props = {
   colours: Colours;
   onChange: (colours: Colours) => void;
   paletteUnlocked: boolean;
+  fullBackground: boolean;
+  onFullBackgroundChange: (value: boolean) => void;
   calm: boolean;
   onCalmChange: (value: boolean) => void;
 };
@@ -72,7 +74,8 @@ function LockedPreview({ theme, stageCount, recall, onClose }: Pick<Props, 'stag
 }
 
 export default function ThemeGallery({ themes, active, unlockedIds, stageCount, recall, onApply,
-  colours, onChange, paletteUnlocked, calm, onCalmChange }: Props) {
+  colours, onChange, paletteUnlocked, fullBackground, onFullBackgroundChange, calm, onCalmChange }: Props) {
+  const artwork = useRef<HTMLDialogElement>(null);
   const [filter, setFilter] = useState('All');
   const [preview, setPreview] = useState<Theme | null>(null);
   const next = themes.find(theme => !unlockedIds.includes(theme.id));
@@ -84,17 +87,34 @@ export default function ThemeGallery({ themes, active, unlockedIds, stageCount, 
           <h1 id="theme-gallery-title">Themes</h1>
           <p>{unlockedIds.length} of {themes.length} unlocked{next && <> · Up next <b>{next.name}</b> at {requirement(next)}</>}</p>
         </div>
-        <button type="button" aria-pressed={calm} aria-label="Calm mode"
-          title="Turn moving backgrounds and effects on or off" onClick={() => onCalmChange(!calm)}>
-          {calm ? <Play size={15} /> : <Pause size={15} />} Calm mode
-          <span className="theme-switch" />
-        </button>
+        <div className="theme-display" role="group" aria-label="Background settings">
+          <button type="button" aria-label="Full-screen background" data-update="full-background"
+            disabled={active.id === 'forge'} aria-pressed={fullBackground}
+            aria-describedby="background-help" onClick={() => onFullBackgroundChange(!fullBackground)}>
+            <Maximize2 aria-hidden="true" size={15} /> Full-screen background
+            <span className="theme-switch" />
+          </button>
+          <button type="button" aria-pressed={calm} aria-label="Calm mode"
+            title="Turn moving backgrounds and effects on or off" onClick={() => onCalmChange(!calm)}>
+            {calm ? <Play size={15} /> : <Pause size={15} />} Calm mode
+            <span className="theme-switch" />
+          </button>
+          <span id="background-help">{active.id === 'forge'
+            ? 'Choose an illustrated theme for a full-screen background.'
+            : 'Background size is saved separately for each theme.'}</span>
+        </div>
       </header>
       <div className="theme-studio">
         <div className="theme-feature" data-tour="equipped-theme" data-preview={active.id}>
           {active.id === 'forge'
             ? <img className="theme-classic-mark" src={`${import.meta.env.BASE_URL}hammer.svg`} alt="" />
             : <ThemeLandscape id={active.id} />}
+          {active.id !== 'forge' && (
+            <button type="button" className="theme-artwork-open" aria-haspopup="dialog"
+              onClick={() => artwork.current?.showModal()}>
+              <Eye size={16} aria-hidden="true" /> View artwork
+            </button>
+          )}
           <div className="theme-caption" aria-live="polite">
             <span className="theme-label"><Check size={15} /> Active theme</span>
             <h2>{active.id === 'forge' ? <>Default <span>Forge</span></> : active.name}</h2>
@@ -133,6 +153,21 @@ export default function ThemeGallery({ themes, active, unlockedIds, stageCount, 
         })}
       </div>
       {!visible.length && <p className="theme-empty">You have unlocked every theme.</p>}
+      {active.id !== 'forge' && (
+        <dialog ref={artwork} className="theme-artwork" aria-label={active.name + ' artwork'}>
+          <ThemeLandscape id={active.id} />
+          <button type="button" aria-label="Close artwork" className="theme-artwork-close"
+            onClick={() => artwork.current?.close()}><X size={21} aria-hidden="true" /></button>
+          {!fullBackground && (
+            <button type="button" className="theme-artwork-use" onClick={() => {
+              artwork.current?.close();
+              onFullBackgroundChange(true);
+            }}>
+              <Maximize2 size={16} aria-hidden="true" /> Use full-screen background
+            </button>
+          )}
+        </dialog>
+      )}
       {preview && <LockedPreview theme={preview} stageCount={stageCount} recall={recall} onClose={() => setPreview(null)} />}
     </section>
   );
