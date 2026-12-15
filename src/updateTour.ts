@@ -1,7 +1,7 @@
 import type { TourStep } from './ForgeTour';
 import type { UpdateStop } from './releaseNotes';
 
-type Step = TourStep & { view: 'home' | 'stages' | 'general' | 'themes' | 'settings' | 'biologyPreview' | 'daily' | 'dailyPreview' | 'topicPreview' | 'explanationPreview' | 'unlockPreview' };
+type Step = TourStep & { view: 'home' | 'stages' | 'general' | 'themes' | 'settings' | 'biologyPreview' | 'daily' | 'dailyPreview' | 'topicPreview' | 'explanationPreview' | 'unlockPreview' | 'breakPreview' };
 export type UpdateWalk = { steps: Step[]; index: number; scroll: number };
 
 export function updateSteps(stops: UpdateStop[], hasStages: boolean): Step[] {
@@ -42,6 +42,11 @@ export function updateSteps(stops: UpdateStop[], hasStages: boolean): Step[] {
     id: 'new-clock', view: 'general', action: 'continue', target: '[data-update="clock-preview"]',
     title: 'Your clock pauses here',
     instruction: 'This is an example. General, Stats and marked answers keep your time on hold. Open a test to start. After a minute without input, scroll through the questions, answer one or choose Resume.',
+  });
+  if (stops.includes('break')) steps.push({
+    id: 'new-break', view: 'breakPreview', target: '[data-update="break-preview"]', action: 'continue',
+    title: 'A quieter break',
+    instruction: 'This is a preview. Start break begins the countdown. Keep revising skips this break and starts a fresh work block.',
   });
   if (stops.includes('knowledge')) steps.push({
     id: 'new-knowledge', view: 'general', action: 'continue', target: '[data-update="knowledge-preview"]',

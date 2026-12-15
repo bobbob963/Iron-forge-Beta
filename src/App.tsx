@@ -6,7 +6,7 @@ import { awardNextStage, openStage, resetStages, restoreStages } from './stagePr
 import GeneralHub from './GeneralHub';
 import { buildLibrary } from './knowledge';
 import { formatRevisionDuration } from './revisionDuration';
-import BreakCountdown from './BreakCountdown';
+import BreakReminder, { BreakPreview } from './BreakReminder';
 import CreatorAccessDialog from './CreatorAccessDialog';
 import ReleaseDialog from './ReleaseDialog';
 import { ExplanationPreview, QuestionHelp } from './QuestionHelp';
@@ -7295,6 +7295,8 @@ export default function App() {
   const { clock, clockStatus, yearActivity, subjectActivity, legacySeconds, startBreak, restartWorkBlock, resetClock } =
     useRevisionClock(savedProgress, { paper, covered }, selectedSubject.id, workMinutes, selectedSection, saveEnabled);
   const { revisionSeconds, revisionSecondsBySubject, breakEndsAt } = clock;
+  const breakOpen = !showingUpdates && !tour && breakEndsAt !== null;
+  const resting = breakOpen || view === 'breakPreview';
   const dailyChooser = (choosingDaily || view === 'dailyPreview') && (
     <DailyChooser subject={selectedSubject.title} year={selectedSection}
       choices={dailyChoices(visibleSubjects, selectedSubject.id, selectedSection, subjectSections)}
@@ -7700,6 +7702,7 @@ export default function App() {
       style={paletteStyle(colours)}
       data-forge-theme={activeTheme.id}
       data-calm={calm}
+      data-resting={resting || undefined}
       data-full-background={fullBackground}
       className={`relative min-h-screen overflow-clip ${activeTheme.bg} text-zinc-100 ${activeTheme.id}-theme ${colours.primary ? 'has-custom-primary' : ''} ${colours.secondary ? 'has-custom-secondary' : ''}`}
     >
@@ -7711,8 +7714,8 @@ export default function App() {
       {!calm && <>
         <ThemeBackground activeThemeId={activeTheme.id} volcanoEruptionKey={volcanoEruptionKey} />
         {activeTheme.id === 'cherry' && <CherryPetalsOverlay />}
-        {activeTheme.id === 'gold' && <GoldThiefOverlay />}
-        {activeTheme.id === 'japan' && (
+        {!resting && activeTheme.id === 'gold' && <GoldThiefOverlay />}
+        {!resting && activeTheme.id === 'japan' && (
           <JapanCarOverlay onJumpUnlock={() => unlockThemeAction('japanCarJumped')} />
         )}
       </>}
@@ -7737,57 +7740,10 @@ export default function App() {
         onBack={walk.index ? () => moveUpdateTour(-1) : undefined}
         onAdvance={() => moveUpdateTour(1)} />}
 
-      {!showingUpdates && breakEndsAt !== null && !tour && (
-        <div role="dialog" aria-modal="true" aria-labelledby="revision-break-title" className="fixed inset-0 z-[120] flex items-center justify-center overflow-hidden bg-black/78 px-4 backdrop-blur-sm">
-          {breakEndsAt === 0 && <div className="absolute inset-0 break-burst" />}
-          <div className="forge-scroll-panel relative w-full max-w-lg rounded-3xl border border-orange-300/40 bg-zinc-950/92 p-8 text-center shadow-2xl shadow-orange-950/50">
-            <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-orange-500/20 text-orange-200">
-              <Flame className="h-10 w-10" />
-            </div>
-            <p className="text-xs font-black uppercase tracking-[0.35em] text-orange-300">
-              Revision paused
-            </p>
-            <div className="real-alarm-clock mx-auto mb-6" aria-hidden="true" style={breakEndsAt > 0 ? { animation: 'none' } : undefined}>
-              <div className="alarm-bell alarm-bell-left" />
-              <div className="alarm-bell alarm-bell-right" />
-              <div className="alarm-handle" />
-              <div className="alarm-face">
-                <div className="alarm-number alarm-12">12</div>
-                <div className="alarm-number alarm-3">3</div>
-                <div className="alarm-number alarm-6">6</div>
-                <div className="alarm-number alarm-9">9</div>
-                <div className="alarm-centre" />
-                <div className="alarm-hand alarm-hour" />
-                <div className="alarm-hand alarm-minute" />
-              </div>
-              <div className="alarm-leg alarm-leg-left" />
-              <div className="alarm-leg alarm-leg-right" />
-            </div>
-            <h2 id="revision-break-title" className="mt-3 text-5xl font-black text-white md:text-6xl">
-              BREAK TIME
-            </h2>
-            {breakEndsAt === 0 ? (
-              <p className="mt-3 text-zinc-300">You finished your {workMinutes}-minute revision block. Take a {breakMinutes}-minute break.</p>
-            ) : <BreakCountdown endsAt={breakEndsAt} />}
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <button
-                onClick={() => breakEndsAt === 0 ? startBreak(breakMinutes) : restartWorkBlock()}
-                className="rounded-2xl bg-orange-500 px-6 py-3 font-black text-white hover:bg-orange-600"
-              >
-                {breakEndsAt === 0 ? 'Start break' : 'Resume revision'}
-              </button>
-              <button
-                onClick={() => {
-                  restartWorkBlock();
-                  setView('settings');
-                }}
-                className="rounded-2xl border border-zinc-700 bg-zinc-900 px-6 py-3 font-bold text-zinc-200 hover:bg-zinc-800"
-              >
-                Timer settings
-              </button>
-            </div>
-          </div>
-        </div>
+      {breakOpen && (
+        <BreakReminder endsAt={breakEndsAt} workMinutes={workMinutes} breakMinutes={breakMinutes}
+          onStart={() => startBreak(breakMinutes)} onResume={() => restartWorkBlock()}
+          onSettings={() => { restartWorkBlock(); setView('settings'); }} />
       )}
 
       {!showingUpdates && savePrompt && (
@@ -8016,170 +7972,6 @@ export default function App() {
           0%, 100% { transform: rotate(-4deg); }
           50% { transform: rotate(4deg); }
         }
-
-        .real-alarm-clock {
-          position: relative;
-          height: 210px;
-          width: 230px;
-          animation: real-alarm-ring 0.38s ease-in-out infinite;
-          filter: drop-shadow(0 24px 34px rgba(249, 115, 22, 0.34));
-        }
-
-        .alarm-face {
-          position: absolute;
-          left: 50%;
-          top: 52%;
-          height: 156px;
-          width: 156px;
-          transform: translate(-50%, -50%);
-          border-radius: 9999px;
-          border: 9px solid #fdba74;
-          background: radial-gradient(circle at 35% 30%, #ffffff 0%, #ffedd5 52%, #fed7aa 100%);
-          box-shadow: inset 0 0 0 5px rgba(124, 45, 18, 0.16), 0 0 42px rgba(251, 146, 60, 0.46);
-        }
-
-        .alarm-bell {
-          position: absolute;
-          top: 12px;
-          height: 62px;
-          width: 78px;
-          border-radius: 78px 78px 20px 20px;
-          border: 7px solid #ffedd5;
-          background: linear-gradient(135deg, #fb923c, #f97316);
-          box-shadow: 0 0 28px rgba(251, 146, 60, 0.5);
-        }
-
-        .alarm-bell-left {
-          left: 18px;
-          transform: rotate(-24deg);
-        }
-
-        .alarm-bell-right {
-          right: 18px;
-          transform: rotate(24deg);
-        }
-
-        .alarm-handle {
-          position: absolute;
-          left: 50%;
-          top: 12px;
-          height: 46px;
-          width: 86px;
-          transform: translateX(-50%);
-          border-top: 9px solid #ffedd5;
-          border-radius: 9999px 9999px 0 0;
-        }
-
-        .alarm-number {
-          position: absolute;
-          color: #7c2d12;
-          font-size: 18px;
-          font-weight: 1000;
-          line-height: 1;
-        }
-
-        .alarm-12 { left: 50%; top: 15px; transform: translateX(-50%); }
-        .alarm-3 { right: 18px; top: 50%; transform: translateY(-50%); }
-        .alarm-6 { left: 50%; bottom: 15px; transform: translateX(-50%); }
-        .alarm-9 { left: 18px; top: 50%; transform: translateY(-50%); }
-
-        .alarm-centre {
-          position: absolute;
-          left: 50%;
-          top: 50%;
-          height: 14px;
-          width: 14px;
-          transform: translate(-50%, -50%);
-          border-radius: 9999px;
-          background: #7c2d12;
-          z-index: 3;
-        }
-
-        .alarm-hand {
-          position: absolute;
-          left: 50%;
-          top: 50%;
-          width: 7px;
-          border-radius: 9999px;
-          background: #7c2d12;
-          transform-origin: bottom center;
-          z-index: 2;
-        }
-
-        .alarm-hour {
-          height: 45px;
-          transform: translate(-50%, -100%) rotate(305deg);
-        }
-
-        .alarm-minute {
-          height: 62px;
-          transform: translate(-50%, -100%) rotate(38deg);
-        }
-
-        .alarm-leg {
-          position: absolute;
-          bottom: 2px;
-          height: 42px;
-          width: 12px;
-          border-radius: 9999px;
-          background: #ffedd5;
-        }
-
-        .alarm-leg-left {
-          left: 60px;
-          transform: rotate(28deg);
-        }
-
-        .alarm-leg-right {
-          right: 60px;
-          transform: rotate(-28deg);
-        }
-
-        @keyframes real-alarm-ring {
-          0%, 100% { transform: translateX(-5px) rotate(-4deg) scale(1); }
-          50% { transform: translateX(5px) rotate(4deg) scale(1.03); }
-        }
-
-        .break-burst {
-          background:
-            radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.35), transparent 10%),
-            radial-gradient(circle at 50% 50%, rgba(255, 92, 28, 0.46), transparent 24%),
-            repeating-conic-gradient(from 0deg, rgba(255, 185, 60, 0.42) 0deg 7deg, transparent 7deg 16deg);
-          animation: break-explode 0.55s ease-out infinite alternate;
-        }
-
-        .break-burst::before,
-        .break-burst::after {
-          content: "";
-          position: absolute;
-          inset: -20%;
-          background: repeating-conic-gradient(from 25deg, rgba(255,255,255,0.18) 0deg 4deg, transparent 4deg 14deg);
-          animation: break-spin 1.1s linear infinite;
-        }
-
-        .break-burst::after {
-          animation-direction: reverse;
-          opacity: 0.45;
-        }
-
-        @keyframes break-spin {
-          to {
-            transform: rotate(360deg);
-          }
-        }
-
-        @keyframes break-explode {
-          0% {
-            transform: scale(0.92) rotate(0deg);
-            opacity: 0.55;
-          }
-          100% {
-            transform: scale(1.12) rotate(8deg);
-            opacity: 0.95;
-          }
-        }
-
-
 
         .royal-lightning {
           position: absolute;
@@ -8848,6 +8640,7 @@ export default function App() {
           )}
 
           {view === 'dailyPreview' && dailyChooser}
+          {view === 'breakPreview' && <BreakPreview workMinutes={workMinutes} breakMinutes={breakMinutes} />}
           {view === 'topicPreview' && <TopicChartPreview />}
           {view === 'explanationPreview' && <ExplanationPreview stage={biologyTopics12Stages[0]} />}
           {view === 'unlockPreview' && (

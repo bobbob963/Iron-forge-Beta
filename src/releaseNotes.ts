@@ -1,6 +1,6 @@
-import { LockOpen, ListChecks, Waypoints, ChartBar, CircleHelp, Compass, Timer, Maximize2, Microscope, Monitor, Palette, Pause, Sailboat, Shuffle, Target, Trophy, type LucideIcon } from 'lucide-react';
+import { Coffee, LockOpen, ListChecks, Waypoints, ChartBar, CircleHelp, Compass, Timer, Maximize2, Microscope, Monitor, Palette, Pause, Sailboat, Shuffle, Target, Trophy, type LucideIcon } from 'lucide-react';
 
-export type UpdateStop = 'unlock' | 'balance' | 'knowledge' | 'clock' | 'topics' | 'explanations' | 'background' | 'daily' | 'super' | 'updates' | 'biology' | 'gallery' | 'effects' | 'calm';
+export type UpdateStop = 'break' | 'unlock' | 'balance' | 'knowledge' | 'clock' | 'topics' | 'explanations' | 'background' | 'daily' | 'super' | 'updates' | 'biology' | 'gallery' | 'effects' | 'calm';
 export type Release = {
   id: string;
   date: string;
@@ -11,6 +11,17 @@ export type Release = {
 // Prepend only new highlights. Keep old entries and their YYYY-MM-DD.sequence IDs
 // intact so a returning visitor sees everything added since their last visit.
 export const releases: Release[] = [
+  {
+    id: '2026-12-15.12',
+    date: '15 December 2026',
+    changes: [
+      {
+        stop: 'break', icon: Coffee,
+        title: 'A quieter break reminder',
+        detail: 'A small, still reminder replaces the shaking alarm and flashing background. Start a break or choose Keep revising to carry on with the same question. Your timer settings stay the same.',
+      },
+    ],
+  },
   {
     id: '2026-12-15.11',
     date: '15 December 2026',

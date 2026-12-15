@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { formatClock } from './revisionClock';
 
-export default function BreakCountdown({ endsAt }: { endsAt: number }) {
+export default function BreakCountdown({ endsAt, titleId }: { endsAt: number; titleId: string }) {
   const remaining = () => Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
   const [left, setLeft] = useState(remaining);
   useEffect(() => {
@@ -18,7 +18,15 @@ export default function BreakCountdown({ endsAt }: { endsAt: number }) {
       document.removeEventListener('visibilitychange', refresh);
     };
   }, [endsAt]);
-  return left
-    ? <p className="mt-3 text-4xl font-black tabular-nums text-white" role="timer" aria-label="Break remaining">{formatClock(left)}</p>
-    : <p className="mt-3 text-xl font-bold text-white" role="status">Break complete</p>;
+  return left ? (
+    <>
+      <h2 id={titleId}>Break remaining</h2>
+      <p role="timer" aria-labelledby={titleId}>{formatClock(left)}</p>
+    </>
+  ) : (
+    <>
+      <h2 id={titleId} role="status">Break complete</h2>
+      <p>Resume when you’re ready.</p>
+    </>
+  );
 }

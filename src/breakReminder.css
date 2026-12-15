@@ -1,0 +1,56 @@
+html:has(dialog.break-surface[open]) { overflow: hidden; }
+/* Hold the illustrated theme still while the break is open, without changing Calm mode. */
+[data-resting] *, [data-resting] *::before, [data-resting] *::after {
+  animation-play-state: paused !important;
+}
+.break-surface {
+  width: min(25rem, 100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--color-zinc-100);
+  background: var(--color-zinc-900);
+  border: 1px solid var(--color-zinc-700);
+  border-radius: 1.25rem;
+  box-shadow: 0 14px 48px #07080c35;
+}
+dialog.break-surface { margin: auto; outline: none; }
+dialog.break-surface::backdrop { background: #06080e70; backdrop-filter: blur(2px); }
+.break-card { padding: 1.4rem 1.5rem 1.5rem; text-align: left; }
+.break-card header, .break-card header span, .break-card button, .break-card footer {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+.break-card header { justify-content: space-between; flex-wrap: wrap; }
+.break-card header span { color: var(--color-orange-300); font-size: .875rem; font-weight: 650; }
+.break-card button { justify-content: center; cursor: pointer; }
+.break-card button:disabled { cursor: default; }
+.break-card button:focus-visible {
+  outline: 2px solid var(--color-orange-300);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+.break-card header button {
+  padding: .25rem .4rem;
+  margin-right: -.4rem;
+  border-radius: .5rem;
+  color: var(--color-zinc-400);
+  font-size: .8125rem;
+  font-weight: 500;
+}
+.break-card h2 {
+  margin: 1rem 0 .375rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.25;
+}
+.break-card p { color: var(--color-zinc-300); font-size: .9375rem; line-height: 1.55; text-wrap: balance; }
+.break-card p[role=timer] { font-size: 2.125rem; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.2; color: inherit; }
+.break-card footer { flex-wrap: wrap; gap: .625rem; margin-top: 1.35rem; }
+.break-card footer button { padding: .65rem 1rem; font-size: .875rem; font-weight: 650; border-radius: .75rem; }
+.break-card footer button:first-child { background: var(--color-orange-300); color: var(--color-zinc-950); }
+.break-card footer button:first-child:enabled:hover { background: var(--color-orange-200); }
+.break-card header button:enabled:hover, .break-card footer button + button:enabled:hover { background: var(--color-zinc-800); }
