@@ -47,9 +47,9 @@ test('directions, signs, quantities, formulae and named alternatives matter', ()
   for (const invalid of [undefined, {}, '', '  ']) assert.equal(markTextAnswer(gas, invalid),false)
 })
 
-test('all 72 authored Biology models satisfy their own rubrics', () => {
+test('all authored Biology models satisfy their own rubrics', () => {
   const questions = [...Object.values(biologyWrittenQuestions).flat(), ...Object.values(biologySuperTest)]
-  assert.equal(questions.length,72)
+  assert.equal(questions.length,89)
   for (const question of questions) {
     assert.equal(markBiologyWritten(question,question.answer),true,question.q)
     assert.equal(markBiologyWritten(question,'I cannot remember'),false,question.q)

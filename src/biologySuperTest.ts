@@ -1,7 +1,9 @@
+import { biologyTopics12Stages } from './biologyTopics12.ts';
 import { writtenQuestion, type BiologyWrittenQuestion } from './biologyWrittenQuestions.ts';
 
 // Each stage contributes an application question to its year's final test.
 export const biologySuperTest: Record<string, BiologyWrittenQuestion> = {
+  ...Object.fromEntries(biologyTopics12Stages.map(stage => [stage.id, stage.recall])),
   'bio-aerobic-respiration': writtenQuestion(
     'During a long run, muscle cells break down a sugar aerobically to make an immediate energy carrier. Name the sugar and the energy carrier.',
     'Glucose and ATP (adenosine triphosphate).',

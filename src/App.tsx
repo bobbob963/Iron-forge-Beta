@@ -11,6 +11,7 @@ import { formatClock, isRevisionView, timerMinutes, useRevisionClock } from './r
 import { countStagesForYear, mergeRecallHistory, readRecallHistory, stageCountLabel } from './revisionResults';
 import { SubjectStats, WeeklyRevisionSummary } from './RevisionStats';
 import ThemePalette, { paletteStyle, useThemePalettes } from './ThemePalette';
+import { biologyTopics12Stages } from './biologyTopics12';
 import { biologyTopic3Stages } from './biologyTopic3';
 import { biologySuperTest } from './biologySuperTest';
 import { biologyWrittenQuestions, markBiologyWritten } from './biologyWrittenQuestions';
@@ -2743,6 +2744,7 @@ const subjects = [
           ],
         ]
       ),
+      ...biologyTopics12Stages,
       ...biologyTopic3Stages,
     ].map(topic => {
       const written = biologyWrittenQuestions[topic.id] ?? [];
@@ -6640,6 +6642,14 @@ function AchievementCard({ theme, unlocked, onSelect, selected }) {
 }
 
 function getOcrPastPaperSection(subject, selectedSection) {
+  if (subject.id === 'bio' && selectedSection === 'Year 11') {
+    return {
+      title: 'Edexcel International GCSE Biology (4BI1)',
+      points: ['Follow the Topics 1 and 2 stage headings for the class revision order. Each note gives the matching Pearson point and the book pages listed on the checklist. Check the page against your edition.'],
+      buttonLabel: 'Open the Pearson specification',
+      buttonUrl: 'https://qualifications.pearson.com/content/dam/pdf/International%20GCSE/Biology/2017/specification-and-sample-assessments/international-gcse-biology-2017-specification1.pdf',
+    };
+  }
   const ocrSubjectSearchNames = {
     pe: 'GCSE Physical Education',
     bio: 'GCSE Biology',
@@ -6941,6 +6951,8 @@ const defaultUnlockedStages = {
   'geo-exam-overview': true,
   'pe-skeletal-structure': true,
   'bio-aerobic-respiration': true,
+  'bio-y11-t1-what-is-life': true,
+  'bio-y11-t2-exercise': true,
   [biologyTopic3Stages[0].id]: true,
   'dt-cam': true,
   'chem-electronic-configuration': true,
@@ -7193,7 +7205,7 @@ export default function App() {
       points: ['Go through your Biology, Chemistry, English, History, Maths, PE and Physics class notebooks.'],
     }] : []),
     ...(selectedSection === 'Year 10 EOYs' ? generalContent[selectedSubject.id] || [] :
-      sectionTopics.map(topic => ({ title: topic.title, points: topic.notes }))),
+      sectionTopics.map(topic => ({ title: topic.topicGroup + " · " + topic.title, points: topic.notes }))),
     getOcrPastPaperSection(selectedSubject, selectedSection),
   ];
 
