@@ -1,6 +1,6 @@
-import { ListChecks, Waypoints, ChartBar, CircleHelp, Compass, Timer, Maximize2, Microscope, Monitor, Palette, Pause, Sailboat, Shuffle, Target, Trophy, type LucideIcon } from 'lucide-react';
+import { LockOpen, ListChecks, Waypoints, ChartBar, CircleHelp, Compass, Timer, Maximize2, Microscope, Monitor, Palette, Pause, Sailboat, Shuffle, Target, Trophy, type LucideIcon } from 'lucide-react';
 
-export type UpdateStop = 'balance' | 'knowledge' | 'clock' | 'topics' | 'explanations' | 'background' | 'daily' | 'super' | 'updates' | 'biology' | 'gallery' | 'effects' | 'calm';
+export type UpdateStop = 'unlock' | 'balance' | 'knowledge' | 'clock' | 'topics' | 'explanations' | 'background' | 'daily' | 'super' | 'updates' | 'biology' | 'gallery' | 'effects' | 'calm';
 export type Release = {
   id: string;
   date: string;
@@ -11,6 +11,17 @@ export type Release = {
 // Prepend only new highlights. Keep old entries and their YYYY-MM-DD.sequence IDs
 // intact so a returning visitor sees everything added since their last visit.
 export const releases: Release[] = [
+  {
+    id: '2026-12-15.11',
+    date: '15 December 2026',
+    changes: [
+      {
+        stop: 'unlock', icon: LockOpen,
+        title: 'Spot your newly unlocked stage',
+        detail: 'When 100% unlocks a stage, look for the highlighted row and New badge. Open it straight from your results, or come back to Stages later. The badge stays until you open that stage.',
+      },
+    ],
+  },
   {
     id: '2026-12-15.10',
     date: '15 December 2026',

@@ -1,7 +1,7 @@
 import type { TourStep } from './ForgeTour';
 import type { UpdateStop } from './releaseNotes';
 
-type Step = TourStep & { view: 'home' | 'stages' | 'general' | 'themes' | 'settings' | 'biologyPreview' | 'daily' | 'dailyPreview' | 'topicPreview' | 'explanationPreview' };
+type Step = TourStep & { view: 'home' | 'stages' | 'general' | 'themes' | 'settings' | 'biologyPreview' | 'daily' | 'dailyPreview' | 'topicPreview' | 'explanationPreview' | 'unlockPreview' };
 export type UpdateWalk = { steps: Step[]; index: number; scroll: number };
 
 export function updateSteps(stops: UpdateStop[], hasStages: boolean): Step[] {
@@ -57,6 +57,11 @@ export function updateSteps(stops: UpdateStop[], hasStages: boolean): Step[] {
     id: 'new-explanations', view: 'explanationPreview', action: 'continue', target: '[data-update="explanation-preview"]',
     title: 'See why the answer works',
     instruction: 'Here’s an example from Biology. After marking a test, hover over the ? or Tab to it for a short explanation. Click to keep it open. Press Esc to close it.',
+  });
+  if (stops.includes('unlock')) steps.push({
+    id: 'new-unlock', view: 'unlockPreview', target: '[data-update="unlock-preview"]', action: 'continue',
+    title: 'Find your next stage',
+    instruction: 'In this example, a perfect score unlocked Aerobic Respiration. The New badge stays until you open the stage from your results or the list.',
   });
   if (stops.includes('biology')) steps.push({
     id: 'new-biology', view: 'biologyPreview', action: 'continue', target: '[data-update="bio-preview"]',

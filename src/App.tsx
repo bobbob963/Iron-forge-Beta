@@ -2,6 +2,7 @@ import './revisionPalettes.css';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CyberThemeBackground, GodThemeBackground, JapanCarOverlay, JapanThemeBackground, VolcanoThemeBackground } from './ForgeScenes';
 import StageTopicList from './StageTopicList';
+import { awardNextStage, openStage, resetStages, restoreStages } from './stageProgress';
 import GeneralHub from './GeneralHub';
 import { buildLibrary } from './knowledge';
 import { formatRevisionDuration } from './revisionDuration';
@@ -49,6 +50,8 @@ import {
   Microscope,
   Shuffle,
   ArrowLeft,
+  ArrowRight,
+  LockOpen,
   Home,
   Palette,
   LibraryBig,
@@ -7109,6 +7112,7 @@ export default function App() {
         selectedTopicId,
         activeThemeId,
         unlocked,
+        newStageIds,
         workMinutes,
         breakMinutes,
         ...clock,
@@ -7131,10 +7135,9 @@ export default function App() {
     window.setTimeout(() => setSubjectSaveMessage(''), 2500);
   };
 
-  const [unlocked, setUnlocked] = useState({
-    ...defaultUnlockedStages,
-    ...(savedProgress?.unlocked || {}),
-  });
+  const [{ unlocked, newStageIds }, setStageProgress] = useState(() =>
+    restoreStages(defaultUnlockedStages, savedProgress)
+  );
   const sectionTopics = useMemo(() => {
     return selectedSubject.topics.filter(
       (topic) => topic.section === selectedSection
@@ -7343,20 +7346,9 @@ export default function App() {
     if (!superTestPassed) return;
 
     const firstTopicId = sectionTopics[0]?.id;
-    const nextUnlocked = { ...unlocked };
-
-    sectionTopics.forEach((topic) => {
-      if (Object.hasOwn(defaultUnlockedStages, topic.id)) nextUnlocked[topic.id] = true;
-      else delete nextUnlocked[topic.id];
-    });
-
-    if (firstTopicId) {
-      nextUnlocked[firstTopicId] = true;
-      setSelectedTopicId(firstTopicId);
-    }
-
+    if (firstTopicId) setSelectedTopicId(firstTopicId);
     setDismissedTests(previous => ({ ...previous, [superNoticeKey]: false }));
-    setUnlocked(nextUnlocked);
+    setStageProgress(previous => resetStages(previous, sectionTopics, defaultUnlockedStages));
     setSuperTestAnswers({});
     setSuperTestSubmitted(false);
     setView('stages');
@@ -7376,6 +7368,7 @@ export default function App() {
       selectedTopicId,
       activeThemeId,
       unlocked,
+      newStageIds,
       workMinutes,
       breakMinutes,
       ...clock,
@@ -7395,6 +7388,7 @@ export default function App() {
     selectedTopicId,
     activeThemeId,
     unlocked,
+    newStageIds,
     workMinutes,
     breakMinutes,
     clock,
@@ -7425,6 +7419,14 @@ export default function App() {
   );
   const nextTopic = sectionTopics[subjectTopicIndex + 1];
   const passed = submitted && score === 100;
+  const newInSection = tour || walk ? [] :
+    newStageIds.filter(id => sectionTopics.some(stage => stage.id === id));
+  const newNext = passed && nextTopic && newInSection.includes(nextTopic.id);
+  const stageToShow = view === 'topic' && !newNext ? selectedTopic.id : newInSection[0];
+  const unlockResult = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (newNext && view === 'topic') unlockResult.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  }, [newNext, view]);
   const yearStages = useMemo(() => countStagesForYear(subjects, selectedSection, unlocked), [selectedSection, unlocked]);
   const totalProgress = yearStages.overall.total ? Math.round(100 * yearStages.overall.unlocked / yearStages.overall.total) : 0;
   const subjectUnlockedCount = yearStages.bySubject[selectedSubject.id].unlocked;
@@ -7575,6 +7577,7 @@ export default function App() {
   function openTopic(topic) {
     if (tour) return;
     if (!unlocked[topic.id]) return;
+    setStageProgress(previous => openStage(previous, topic.id));
     setSelectedTopicId(topic.id);
     if (activeTheme.id === 'volcano') {
       setVolcanoEruptionKey((previous) => previous + 1);
@@ -7603,9 +7606,7 @@ export default function App() {
     if (submitted || tour) return;
     setSubmitted(true);
     recordRecall(score, selectedTopic.questions, answers, selectedTopic.id);
-    if (score === 100 && nextTopic) {
-      setUnlocked((prev) => ({ ...prev, [nextTopic.id]: true }));
-    }
+    setStageProgress(previous => awardNextStage(previous, score, nextTopic?.id));
     if (score < 100) {
       unlockThemeAction('failedStageOnce');
     }
@@ -7650,7 +7651,8 @@ export default function App() {
   function goToStages() {
     if (tour || walk) return;
     setView('stages');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // Stop any previous smooth scroll before the list centres its latest unlock.
+    window.scrollTo({ top: 0, behavior: newInSection.length ? 'instant' : 'smooth' });
   }
 
   function startSavingProgress() {
@@ -7664,6 +7666,7 @@ export default function App() {
       selectedTopicId,
       activeThemeId,
       unlocked,
+      newStageIds,
       workMinutes,
       breakMinutes,
       ...clock,
@@ -7717,7 +7720,7 @@ export default function App() {
       {creatorAccessOpen && canOpenCreatorAccess && (
         <CreatorAccessDialog onCancel={() => setCreatorAccessOpen(false)} onUnlock={() => {
           setAllThemesUnlocked(true);
-          setUnlocked(createUnlockedStagesMap());
+          setStageProgress({ unlocked: createUnlockedStagesMap(), newStageIds: [] });
           setSuperTestAnswers({});
           setSuperTestSubmitted(false);
           setCreatorAccessOpen(false);
@@ -8388,7 +8391,7 @@ export default function App() {
               <button
                 data-tour="stages" onClick={goToStages}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold ${
-                  view === 'stages' || view === 'topic' || view === 'superTest' || view === 'biologyPreview'
+                  view === 'stages' || view === 'topic' || view === 'superTest' || view === 'biologyPreview' || view === 'unlockPreview'
                     ? activeTheme.button + ' text-white'
                     : 'border border-zinc-800 bg-zinc-900 text-zinc-300'
                 }`}
@@ -8818,6 +8821,7 @@ export default function App() {
                   key={`${selectedSubject.id}:${selectedSection}`}
                   stages={sectionTopics}
                   unlocked={unlocked}
+                  newStageIds={newInSection}
                   onOpenStage={openTopic}
                 />
               </div>
@@ -8846,6 +8850,14 @@ export default function App() {
           {view === 'dailyPreview' && dailyChooser}
           {view === 'topicPreview' && <TopicChartPreview />}
           {view === 'explanationPreview' && <ExplanationPreview stage={biologyTopics12Stages[0]} />}
+          {view === 'unlockPreview' && (
+            <section data-update="unlock-preview" className="mx-auto mt-6 max-w-2xl rounded-3xl border border-zinc-800 bg-zinc-900 p-5">
+              <h2 className="mb-3 text-lg font-bold text-white">Year 11 · Biology example</h2>
+              <StageTopicList stages={biologyTopics12Stages.slice(0, 3)}
+                unlocked={{ [biologyTopics12Stages[0].id]: true, [biologyTopics12Stages[1].id]: true }}
+                newStageIds={[biologyTopics12Stages[1].id]} onOpenStage={() => {}} />
+            </section>
+          )}
           {view === 'biologyPreview' && (
             <section data-update="bio-preview" className="mx-auto mt-6 max-w-3xl rounded-3xl border border-zinc-800 bg-zinc-900 p-5">
               <h2 className="mb-4 text-2xl font-black text-white">Year 11 · Biology stages</h2>
@@ -8945,9 +8957,12 @@ export default function App() {
                 </h2>
 
                 <StageTopicList
-                  key={`${selectedSubject.id}:${selectedSection}`}
+                  key={`${selectedSubject.id}:${selectedSection}:${view}:${stageToShow ?? ''}`}
                   stages={sectionTopics}
                   unlocked={unlocked}
+                  newStageIds={newInSection}
+                  initialStageId={stageToShow}
+                  revealNew={view === 'stages'}
                   onOpenStage={openTopic}
                   activeStageId={view === 'topic' || (tour && tourStep === 'stage') ? selectedTopic.id : undefined}
                   tourStageId={tour ? practiceStage.id : undefined}
@@ -9011,10 +9026,22 @@ export default function App() {
                       </div>
                     )}
                     {!tour && passed && (
-                      <div className="mt-4 rounded-2xl border border-green-500/30 bg-green-500/10 p-4 text-sm font-semibold text-green-200">
-                        <div className="flex items-center gap-2">
-                          <Trophy className="h-5 w-5" /> {nextTopic ? 'Stage forged. Next stage unlocked.' : 'Final stage forged.'}
+                      <div ref={unlockResult} className="mt-4 scroll-mb-5 rounded-2xl border border-green-500/30 bg-green-500/10 p-4 text-sm font-semibold text-green-200">
+                        <div role="status" className="flex items-center gap-2">
+                          <Trophy aria-hidden="true" className="h-5 w-5" />
+                          {!nextTopic ? 'Final stage forged.' : newNext ? 'Stage forged. Next stage unlocked.' : 'Stage forged.'}
                         </div>
+                        {nextTopic && (
+                          <button type="button" data-open-next={nextTopic.id} onClick={() => openTopic(nextTopic)}
+                            className="mt-3 flex w-full items-center gap-3 rounded-xl border border-orange-400/60 bg-zinc-950 px-4 py-3 text-left text-orange-200 hover:border-orange-300 focus-visible:outline-2 focus-visible:outline-orange-300">
+                            {newNext && <LockOpen aria-hidden="true" className="h-5 w-5 shrink-0 text-orange-300" />}
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-xs font-semibold text-orange-300">Next stage</span>
+                              <span className="block text-base font-extrabold text-white">{nextTopic.title}</span>
+                            </span>
+                            <ArrowRight aria-hidden="true" className="h-5 w-5 shrink-0" />
+                          </button>
+                        )}
                         {!nextTopic && subjectSuperTestReady && (
                           <button type="button" onClick={openSuperTest} className="mt-3 rounded-lg border border-green-400/40 px-3 py-2 font-bold">
                             Start Super Test
