@@ -1,0 +1,121 @@
+html:has(.release-dialog[open]) { overflow: hidden; }
+
+.release-dialog {
+  --inset: clamp(1.1rem, 5vw, 1.8rem);
+  width: min(32rem, 100vw - 1.75rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color-scheme: dark;
+  color: #f7f5f1;
+  background: #17191e;
+  border: 1px solid #45474e;
+  border-radius: 1.45rem;
+  box-shadow: 0 22px 90px #0009;
+}
+.release-dialog::backdrop {
+  background: #08090dc4;
+  backdrop-filter: blur(7px);
+}
+.release-dialog header {
+  position: relative;
+  isolation: isolate;
+  padding: 2rem var(--inset) 1.5rem;
+  background: linear-gradient(120deg, #162637, #225066 68%, #689da6);
+}
+.release-sky {
+  position: absolute;
+  inset: 0 0 0 30%;
+  z-index: -1;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 37% 23%, #fffa 1px, transparent 1.6px),
+    radial-gradient(circle at 66% 20%, #fffa 1px, transparent 1.5px),
+    radial-gradient(circle at 56% 31%, #fffa 1px, transparent 1.5px),
+    radial-gradient(circle at 89% 49%, #fffa 1px, transparent 1.5px);
+  mask-image: linear-gradient(to right, transparent, black 46%);
+}
+.release-moon {
+  position: absolute;
+  right: 22%;
+  top: 25%;
+  width: 3.2rem;
+  aspect-ratio: 1;
+  background: #ffdeb0;
+  border-radius: 50%;
+  box-shadow: 0 0 32px #ffb96c70;
+}
+.release-peaks, .release-pines { position: absolute; inset: 0; }
+.release-peaks {
+  background: linear-gradient(165deg, #dae9e5 44%, #7da5b2 44% 54%, #45667e 54%);
+  clip-path: polygon(0 94%, 14% 68%, 24% 76%, 43% 38%, 58% 69%, 69% 49%, 79% 61%, 98% 24%, 100% 28%, 100% 100%, 0 100%);
+}
+.release-pines {
+  background: #192c40;
+  clip-path: polygon(0 76%, 29% 94%, 53% 79%, 59% 81%, 63% 58%, 66% 83%, 72% 88%, 76% 69%, 79% 86%, 83% 80%, 86% 54%, 89% 76%, 94% 34%, 98% 68%, 100% 54%, 100% 100%, 0 100%);
+}
+.release-dialog header p {
+  color: #ffce94;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.release-dialog h2 {
+  margin-top: .3rem;
+  font-size: clamp(1.75rem, 7vw, 2.35rem);
+  font-weight: 850;
+  letter-spacing: -.045em;
+  line-height: 1.1;
+}
+.release-dialog button { cursor: pointer; }
+.release-dialog button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: none; }
+.release-close {
+  position: absolute;
+  inset: .8rem .8rem auto auto;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  color: white;
+  background: #09152685;
+}
+.release-close:hover { background: #091526cc; }
+.release-dialog ul { padding: .35rem var(--inset); }
+.release-dialog li {
+  display: flex;
+  align-items: flex-start;
+  gap: .875rem;
+  padding: .9rem 0;
+}
+.release-dialog li + li { border-top: 1px solid #30343c; }
+.release-dialog li svg { flex-shrink: 0; margin-top: .1rem; color: #ffb076; }
+.release-dialog h3 { font-weight: 720; line-height: 1.35; }
+.release-dialog li p { margin-top: .2rem; color: #bec4ce; font-size: .9rem; line-height: 1.45; }
+.release-dialog footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .875rem;
+  padding: 1rem var(--inset);
+  border-top: 1px solid #343741;
+  color: #b3bac8;
+  font-size: .8rem;
+}
+.release-confirm {
+  flex-shrink: 0;
+  padding: .7rem 1.45rem;
+  border-radius: .8rem;
+  color: #2d180e;
+  background: #ffac6d;
+  font-weight: 800;
+  font-size: .95rem;
+}
+.release-confirm:hover { background: #ffc18f; }
+@media (max-width: 420px) {
+  .release-sky { left: 44%; }
+  .release-moon { width: 2.2rem; top: 34%; right: 30%; }
+  .release-dialog li { padding: .75rem 0; }
+}

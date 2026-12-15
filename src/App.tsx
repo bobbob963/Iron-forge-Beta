@@ -5,12 +5,16 @@ import StageTopicList from './StageTopicList';
 import { formatRevisionDuration } from './revisionDuration';
 import BreakCountdown from './BreakCountdown';
 import CreatorAccessDialog from './CreatorAccessDialog';
+import ReleaseDialog from './ReleaseDialog';
+import { hasUnseenRelease } from './releaseNotes';
 import ForgeTour from './ForgeTour';
 import { getTourSteps, readTour, rememberTour, tourView, type TourCheckpoint } from './revisionTour';
 import { formatClock, isRevisionView, timerMinutes, useRevisionClock } from './revisionClock';
 import { countStagesForYear, mergeRecallHistory, readRecallHistory, stageCountLabel } from './revisionResults';
 import { SubjectStats, WeeklyRevisionSummary } from './RevisionStats';
-import ThemePalette, { paletteStyle, useThemePalettes } from './ThemePalette';
+import { paletteStyle, useThemePalettes } from './themeColours';
+import ThemeGallery from './ThemeGallery';
+import { ThemeLandscape } from './ThemeLandscape';
 import { biologyTopics12Stages } from './biologyTopics12';
 import { biologyTopic3Stages } from './biologyTopic3';
 import { biologySuperTest } from './biologySuperTest';
@@ -5287,7 +5291,7 @@ const themes = [
     border: 'border-orange-400/40',
     accent: 'text-orange-300',
     button: 'bg-orange-700 hover:bg-orange-800',
-    description: 'The original black and orange Iron Forge look.',
+    description: 'A hillside forge glowing in the last light of day.',
   },
   {
     id: 'cherry',
@@ -5299,7 +5303,7 @@ const themes = [
     border: 'border-[#a77d95]',
     accent: 'text-[#efbcd0]',
     button: 'bg-[#88405f] hover:bg-[#a14d70]',
-    description: 'Sakura branches, plum shadows and soft pink blossoms.',
+    description: 'A canopy of pink blossoms over a plum-coloured valley.',
   },
   {
     id: 'ocean',
@@ -5311,7 +5315,7 @@ const themes = [
     border: 'border-teal-600/50',
     accent: 'text-teal-900',
     button: 'ocean-primary',
-    description: 'Unlocked after forging 22 total stages.',
+    description: 'A white sail on turquoise water in the morning sun.',
   },
   {
     id: 'royal',
@@ -5323,7 +5327,7 @@ const themes = [
     border: 'border-violet-300/50',
     accent: 'text-violet-200',
     button: 'bg-violet-700 hover:bg-violet-800',
-    description: 'Unlocked after forging 33 total stages.',
+    description: 'A violet sky above the towers of a hilltop castle.',
   },
   {
     id: 'gold',
@@ -5335,7 +5339,7 @@ const themes = [
     border: 'border-yellow-300/50',
     accent: 'text-yellow-200',
     button: 'bg-amber-800 hover:bg-amber-900',
-    description: 'Unlocked after forging 44 total stages.',
+    description: 'Amber dunes and a skyline of sunlit pyramids.',
   },
   {
     id: 'valentine',
@@ -5347,7 +5351,7 @@ const themes = [
     border: 'border-[#ad807b]',
     accent: 'text-[#efbaaa]',
     button: 'bg-[#863d52] hover:bg-[#99495d]',
-    description: 'Burgundy, rose gold and a wax-sealed letter.',
+    description: 'A heart-shaped balloon drifting over a rose sunset.',
   },
   {
     id: 'japan',
@@ -5359,7 +5363,7 @@ const themes = [
     border: 'border-red-200/50',
     accent: 'text-red-100',
     button: 'bg-red-600 hover:bg-red-700',
-    description: 'Unlocked after forging 66 total stages.',
+    description: 'A vermilion sunset over a mountain shrine.',
   },
   {
     id: 'cyber',
@@ -5371,7 +5375,7 @@ const themes = [
     border: 'border-emerald-300/50',
     accent: 'text-emerald-200',
     button: 'bg-emerald-500 hover:bg-emerald-600',
-    description: 'Unlocked after forging 77 total stages.',
+    description: 'Neon towers and a luminous grid at midnight.',
   },
   {
     id: 'arctic',
@@ -5383,7 +5387,7 @@ const themes = [
     border: 'border-sky-200/50',
     accent: 'text-sky-100',
     button: 'bg-sky-800 hover:bg-sky-900',
-    description: 'Unlocked after forging 88 total stages.',
+    description: 'A ribbon of northern lights above snow and pine.',
   },
   {
     id: 'volcano',
@@ -5395,7 +5399,7 @@ const themes = [
     border: 'border-red-400/50',
     accent: 'text-red-200',
     button: 'bg-red-600 hover:bg-red-700',
-    description: 'Unlocked after forging 99 total stages.',
+    description: 'Glowing lava cuts through dark volcanic rock.',
   },
   {
     id: 'god',
@@ -5408,7 +5412,7 @@ const themes = [
     border: 'border-yellow-200/70',
     accent: 'god-accent',
     button: 'god-button',
-    description: 'Only unlocked when your selected subject recall hits 100%.',
+    description: 'An ivory temple overlooking golden clouds.',
   },
 ];
 
@@ -6614,33 +6618,6 @@ function ThemeBackground({ activeThemeId, volcanoEruptionKey }) {
   return null;
 }
 
-function AchievementCard({ theme, unlocked, onSelect, selected }) {
-  const lockedLabel = theme.requiresRecall100
-    ? 'Requires 100% subject recall'
-    : `Requires ${theme.unlockAt} forged stages`;
-
-  return (
-    <button
-      type="button"
-      disabled={!unlocked}
-      aria-pressed={selected}
-      data-tour={selected ? 'equipped-theme' : undefined}
-      onClick={() => onSelect(theme.id)}
-      className="theme-choice overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-950 text-left text-zinc-200"
-    >
-      <img className="theme-choice-preview" src={`${import.meta.env.BASE_URL}theme-previews/${theme.id}.webp`} alt="" width="512" height="200" loading="lazy" />
-      <div className="flex items-center justify-between gap-4 p-4">
-        <div>
-          <h3 className="mt-1 text-xl font-black text-white">{theme.name}</h3>
-          <p className="mt-1 text-sm text-zinc-300">{selected ? 'Selected' : unlocked ? 'Apply theme' : lockedLabel}</p>
-        </div>
-        {selected && <Check className="h-5 w-5 shrink-0" aria-hidden="true" />}
-        {!unlocked && <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />}
-      </div>
-    </button>
-  );
-}
-
 function getOcrPastPaperSection(subject, selectedSection) {
   if (subject.id === 'bio' && selectedSection === 'Year 11') {
     return {
@@ -6989,6 +6966,7 @@ function loadSavedProgress() {
 
 export default function App() {
   const [savedProgress] = useState(() => typeof window !== 'undefined' ? loadSavedProgress() : null);
+  const [releaseOpen, setReleaseOpen] = useState(hasUnseenRelease);
   const [recallHistory, setRecallHistory] = useState(() => readRecallHistory(savedProgress?.recallHistory));
   const lastProgressWrite = useRef<string | null>(null);
   function persistProgress(progress: { recallHistory: typeof recallHistory }) {
@@ -7071,6 +7049,15 @@ export default function App() {
     savedProgress?.themeActions || {}
   );
   const { palettes, save: savePalette } = useThemePalettes();
+  const [calm, setCalm] = useState(() => {
+    try { return localStorage.getItem('ironForgeCalm') === 'true'; }
+    catch { return false; }
+  });
+  function changeCalmMode(value: boolean) {
+    setCalm(value);
+    try { localStorage.setItem('ironForgeCalm', String(value)); }
+    catch { /* The current session still uses the chosen setting. */ }
+  }
   const [volcanoEruptionKey, setVolcanoEruptionKey] = useState(0);
 
   const [selectedSubjectId, setSelectedSubjectId] = useState(
@@ -7500,13 +7487,6 @@ export default function App() {
     .map((theme) => theme.id);
 
   const nextThemeToUnlock = themes.find((theme) => !isThemeUnlocked(theme));
-  const nextThemeTarget = nextThemeToUnlock?.unlockAt || totalForgedStages || 1;
-  const nextThemeProgress = nextThemeToUnlock?.requiresRecall100
-    ? (recallPercentage ?? 0)
-    : nextThemeToUnlock
-    ? Math.min(100, Math.round((totalForgedStages / nextThemeTarget) * 100))
-    : 100;
-
   useEffect(() => {
     if (!achievementToastStartedRef.current) {
       previousUnlockedThemeIdsRef.current = unlockedThemeIds;
@@ -7679,21 +7659,19 @@ export default function App() {
   return (
     <div
       style={paletteStyle(colours)}
+      data-forge-theme={activeTheme.id}
+      data-calm={calm}
       className={`relative min-h-screen overflow-hidden ${activeTheme.bg} text-zinc-100 ${activeTheme.id}-theme ${colours.primary ? 'has-custom-primary' : ''} ${colours.secondary ? 'has-custom-secondary' : ''}`}
     >
-      <ThemeBackground
-        activeThemeId={activeTheme.id}
-        volcanoEruptionKey={volcanoEruptionKey}
-      />
-      {activeTheme.id === 'cherry' && <CherryPetalsOverlay />}
-      {activeTheme.id === 'gold' && (
-        <GoldThiefOverlay />
-      )}
-      {activeTheme.id === 'japan' && (
-        <JapanCarOverlay
-          onJumpUnlock={() => unlockThemeAction('japanCarJumped')}
-        />
-      )}
+      {!calm && view !== 'themes' && <>
+        <ThemeBackground activeThemeId={activeTheme.id} volcanoEruptionKey={volcanoEruptionKey} />
+        {activeTheme.id === 'cherry' && <CherryPetalsOverlay />}
+        {activeTheme.id === 'gold' && <GoldThiefOverlay />}
+        {activeTheme.id === 'japan' && (
+          <JapanCarOverlay onJumpUnlock={() => unlockThemeAction('japanCarJumped')} />
+        )}
+      </>}
+      {view !== 'themes' && <div className="theme-horizon"><ThemeLandscape id={activeTheme.id} /></div>}
       {creatorAccessOpen && canOpenCreatorAccess && (
         <CreatorAccessDialog onCancel={() => setCreatorAccessOpen(false)} onUnlock={() => {
           setAllThemesUnlocked(true);
@@ -7704,7 +7682,9 @@ export default function App() {
         }} />
       )}
 
-      {breakEndsAt !== null && !tour && (
+      {releaseOpen && <ReleaseDialog onDismiss={() => setReleaseOpen(false)} />}
+
+      {!releaseOpen && breakEndsAt !== null && !tour && (
         <div role="dialog" aria-modal="true" aria-labelledby="revision-break-title" className="fixed inset-0 z-[120] flex items-center justify-center overflow-hidden bg-black/78 px-4 backdrop-blur-sm">
           {breakEndsAt === 0 && <div className="absolute inset-0 break-burst" />}
           <div className="forge-scroll-panel relative w-full max-w-lg rounded-3xl border border-orange-300/40 bg-zinc-950/92 p-8 text-center shadow-2xl shadow-orange-950/50">
@@ -7757,7 +7737,7 @@ export default function App() {
         </div>
       )}
 
-      {savePrompt && (
+      {!releaseOpen && savePrompt && (
         <div role="dialog" aria-modal="true" aria-labelledby="saving-panel-title" className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm">
           <div className="forge-scroll-panel relative w-full max-w-md rounded-3xl border border-orange-400/40 bg-zinc-950 p-6 shadow-2xl shadow-orange-950/40">
             <button
@@ -7811,7 +7791,7 @@ export default function App() {
         </div>
       )}
 
-      {showSubjectSetupPrompt && view === 'home' && (
+      {!releaseOpen && showSubjectSetupPrompt && view === 'home' && (
         <div
           role="dialog" aria-modal="true" aria-labelledby="subject-setup-title"
           className="fixed inset-0 flex items-center justify-center bg-black/80 px-4 backdrop-blur-md"
@@ -7890,7 +7870,7 @@ export default function App() {
         </div>
       )}
 
-      {tour && (
+      {!releaseOpen && tour && (
         <ForgeTour steps={tourSteps} index={tourIndex} onAdvance={advanceTour}
           onClose={tutorialCompleted ? closeTour : undefined} />
       )}
@@ -8694,6 +8674,7 @@ export default function App() {
         </div>
 
         <div className="mx-auto max-w-7xl px-4 py-6 md:px-8 md:py-8">
+          {view !== 'themes' && (
           <section className="forge-hero grid gap-5 md:grid-cols-[1.3fr_0.7fr] md:items-center">
             <div>
               <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-orange-400/30 bg-orange-400/10 px-4 py-2 text-sm font-semibold text-orange-200">
@@ -8774,6 +8755,7 @@ export default function App() {
               </div>
             </div>
           </section>
+          )}
 
           {view === 'home' && (
             <section className="mt-6 space-y-6">
@@ -9059,39 +9041,11 @@ export default function App() {
           )}
 
           {view === 'themes' && (
-            <section className="mt-6 rounded-3xl border border-zinc-800 bg-zinc-900 p-5 md:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <Palette className="h-6 w-6 text-orange-400" />
-                    <h2 className="text-3xl font-black text-white">
-                      Themes and Achievements
-                    </h2>
-                  </div>
-                  <p className="mt-2 text-sm text-zinc-400">
-                    {totalForgedStages} stages unlocked across both years. Next unlock:{' '}
-                    {nextThemeToUnlock?.name || 'All themes unlocked'}.
-                  </p>
-                </div>
-                <ProgressRing
-                  value={Math.min(100, nextThemeProgress)}
-                  label="Themes"
-                />
-              </div>
-              <ThemePalette theme={selectedTheme} colours={colours} unlocked={paletteUnlocked}
-                onChange={(next) => { if (paletteUnlocked) savePalette(selectedTheme.id, next); }} />
-              <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {themes.map((theme) => (
-                  <AchievementCard
-                    key={theme.id}
-                    theme={theme}
-                    unlocked={isThemeUnlocked(theme)}
-                    selected={activeTheme.id === theme.id}
-                    onSelect={setActiveThemeId}
-                  />
-                ))}
-              </div>
-            </section>
+            <ThemeGallery themes={themes} active={selectedTheme} unlockedIds={unlockedThemeIds}
+              stageCount={totalForgedStages} recall={recallPercentage}
+              onApply={setActiveThemeId} colours={colours} paletteUnlocked={paletteUnlocked}
+              onChange={next => { if (paletteUnlocked) savePalette(selectedTheme.id, next); }}
+              calm={calm} onCalmChange={changeCalmMode} />
           )}
 
           {(view === 'stages' || view === 'topic' || view === 'daily') && (
@@ -9489,6 +9443,10 @@ export default function App() {
                     <p className="mt-2 max-w-2xl text-zinc-400">
                       Change your revision timer and progress saving settings.
                     </p>
+                    <button type="button" onClick={() => setReleaseOpen(true)}
+                      className="mt-3 rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-2 text-sm font-bold text-orange-300 hover:bg-zinc-800">
+                      What’s new
+                    </button>
                   </div>
                   <div className="rounded-2xl border border-zinc-800 bg-zinc-950 px-5 py-4 text-right">
                     <p className="text-xs font-bold uppercase tracking-widest text-zinc-500">
