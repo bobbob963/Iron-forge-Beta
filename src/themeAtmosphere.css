@@ -64,27 +64,33 @@
 @keyframes valentine-fall { 0% { transform: translateY(-12vh) rotate(0deg); opacity: 0; } 10% { opacity: .9; } 100% { transform: translateY(120vh) rotate(360deg); opacity: 0; } }
 
 .japan-leaf {
-  width: 12px;
-  height: 8px;
-  border-radius: 60% 40% 60% 40%;
-  background: linear-gradient(135deg, #b91c1c, #ef4444);
+  width: 16px;
+  height: 17px;
+  background: linear-gradient(112deg, #a62f22, #ff734a 54%, #d74737 55%);
+  clip-path: polygon(49% 100%,48% 77%,15% 79%,26% 67%,0 48%,25% 51%,13% 19%,40% 40%,50% 0,60% 40%,87% 19%,75% 51%,100% 48%,74% 67%,86% 79%,54% 77%,52% 100%);
   animation: japan-leaf-fall linear infinite;
-  box-shadow: 0 0 10px rgba(185, 28, 28, 0.42);
 }
-
+.japan-leaf:nth-child(3n) { scale: .72; background: linear-gradient(115deg,#da5135,#ffb76e); }
+.japan-leaf:nth-child(3n+1) { scale: .9; background: linear-gradient(110deg,#952c35,#ec4c34); }
 @keyframes japan-leaf-fall {
-  0% { transform: translate3d(0, -20px, 0) rotate(0deg); opacity: 0; }
-  8% { opacity: 1; }
-  100% { transform: translate3d(180px, 100vh, 0) rotate(520deg); opacity: 0.9; }
+  0% { transform: translate3d(0, -20px, 0) rotate(-25deg); opacity: 0; }
+  12% { opacity: .88; }
+  29% { transform: translate3d(54px, 36vh, 0) rotate(112deg) rotateY(50deg); }
+  59% { transform: translate3d(-20px, 72vh, 0) rotate(238deg) rotateY(-38deg); }
+  85% { opacity: .74; }
+  100% { transform: translate3d(75px, calc(100vh + 235px), 0) rotate(405deg); opacity: 0; }
 }
 
-.cyber-code { animation: cyber-rain linear infinite; text-shadow: 0 0 12px rgba(52,211,153,.55); }
-
-@keyframes cyber-rain { 0% { transform: translateY(-20vh); opacity: 0; } 10% { opacity: .9; } 100% { transform: translateY(130vh); opacity: 0; } }
+.cyber-code { animation: cyber-rain linear infinite; }
+@keyframes cyber-rain {
+  0% { transform: translateY(-20vh); opacity: 0; }
+  28%, 62% { opacity: .48; }
+  100% { transform: translateY(190vh); opacity: 0; }
+}
 
 @keyframes cyber-gameboy-glow {
   0%, 100% { transform: translateY(0); filter: brightness(1); }
-  50% { transform: translateY(-1px); filter: brightness(1.14); }
+  50% { transform: translateY(0); filter: brightness(1.05); }
 }
 
 .volcano-spark { animation: volcano-spark linear infinite; box-shadow: 0 0 14px rgba(251, 146, 60, .75); }
@@ -249,7 +255,7 @@
   100% { transform: translateX(124vw) translateY(8px) scale(0.92); opacity: 0; }
 }
 
-.cyber-gameboy-clock { animation: cyber-gameboy-glow 1.8s ease-in-out infinite; }
+.cyber-gameboy-clock { animation: cyber-gameboy-glow 5s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   .theme-atmosphere, .cherry-petal-overlay { display: none; }

@@ -5291,7 +5291,7 @@ const themes = [
     border: 'border-orange-400/40',
     accent: 'text-orange-300',
     button: 'bg-orange-700 hover:bg-orange-800',
-    description: 'A hillside forge glowing in the last light of day.',
+    description: 'The original black and orange Iron Forge look.',
   },
   {
     id: 'cherry',
@@ -5375,7 +5375,7 @@ const themes = [
     border: 'border-emerald-300/50',
     accent: 'text-emerald-200',
     button: 'bg-emerald-500 hover:bg-emerald-600',
-    description: 'Neon towers and a luminous grid at midnight.',
+    description: 'A dark teal skyline with a gentle trickle of code.',
   },
   {
     id: 'arctic',
@@ -6336,86 +6336,48 @@ function getDailyQuestions(subject, count = 10, runKey = 0) {
 }
 
 function OceanThemeBackground() {
-  const bubbles = Array.from({ length: 16 }, (_, i) => i);
-
-  const fishBase = [
-    { top: '18%', size: 1, delay: '0s', duration: '18s', opacity: 0.58 },
-    { top: '31%', size: 0.78, delay: '4s', duration: '22s', opacity: 0.45 },
-    { top: '44%', size: 1.15, delay: '8s', duration: '20s', opacity: 0.5 },
-    { top: '62%', size: 0.86, delay: '2s', duration: '24s', opacity: 0.38 },
-    { top: '74%', size: 0.68, delay: '11s', duration: '21s', opacity: 0.34 },
+  // Negative delays distribute the original fish across the water from the first frame.
+  const fish = [
+    { depth: '1.45rem', scale: .92, delay: '-7s', duration: '21s', body: '#ffbc7f', tail: '#eb7539' },
+    { depth: '.25rem', scale: .68, delay: '-5s', duration: '23s', body: '#7dd3fc', tail: '#299bbc' },
+    { depth: '45%', scale: 1.15, delay: '-2s', duration: '25s', body: '#86efac', tail: '#22c55e', rainbow: true },
+    { depth: '64%', scale: .8, delay: '-17s', duration: '20s', body: '#f9a8d4', tail: '#ec4899' },
+    { depth: '82%', scale: .72, delay: '-15s', duration: '26s', body: '#c4b5fd', tail: '#8b5cf6' },
   ];
-
-  const fishColours = [
-    { body: '#7dd3fc', tail: '#38bdf8', shadow: 'rgba(125, 211, 252, 0.35)' },
-    { body: '#86efac', tail: '#22c55e', shadow: 'rgba(134, 239, 172, 0.35)' },
-    { body: '#f9a8d4', tail: '#ec4899', shadow: 'rgba(249, 168, 212, 0.35)' },
-    { body: '#c4b5fd', tail: '#8b5cf6', shadow: 'rgba(196, 181, 253, 0.35)' },
-    { body: '#fdba74', tail: '#f97316', shadow: 'rgba(253, 186, 116, 0.35)' },
-    { body: '#fde68a', tail: '#eab308', shadow: 'rgba(253, 230, 138, 0.35)' },
-  ];
-
-  const fish = useMemo(() => {
-    const rainbowIndex = Math.floor(Math.random() * fishBase.length);
-
-    return fishBase.map((item, i) => {
-      const colour =
-        fishColours[Math.floor(Math.random() * fishColours.length)];
-      return {
-        ...item,
-        ...colour,
-        rainbow: i === rainbowIndex,
-      };
-    });
-  }, []);
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-      <div className="absolute inset-0 ocean-theme-sky" />
-      <div className="absolute inset-x-0 bottom-0 h-[46%] ocean-theme-water" />
-      <div className="absolute inset-x-0 top-[48%] h-px bg-cyan-100/25" />
-      <div className="absolute left-[8%] top-[18%] h-52 w-52 rounded-full bg-cyan-300/12 blur-3xl" />
-      <div className="absolute right-[12%] top-[14%] h-72 w-72 rounded-full bg-blue-300/10 blur-3xl" />
-      <div className="absolute bottom-[14%] left-[-8%] h-32 w-[120%] rounded-[100%] border-t border-cyan-200/18" />
-      <div className="absolute bottom-[20%] left-[-12%] h-24 w-[130%] rounded-[100%] border-t border-sky-200/12" />
-
-      {fish.map((item, i) => (
-        <span
-          key={`fish-${i}`}
-          className={`ocean-fish absolute block ${
-            item.rainbow ? 'ocean-fish-rainbow' : ''
-          }`}
-          style={{
-            top: item.top,
-            animationDelay: item.delay,
-            animationDuration: item.duration,
-            opacity: item.opacity,
-            ['--fish-scale' as any]: item.size,
-            ['--fish-body' as any]: item.body,
-            ['--fish-tail' as any]: item.tail,
-            ['--fish-shadow' as any]: item.shadow,
-          }}
-        >
-          <span className="ocean-fish-body" />
-          <span className="ocean-fish-tail" />
-          <span className="ocean-fish-eye" />
-        </span>
-      ))}
-
-      {bubbles.map((_, i) => (
-        <span
-          key={`bubble-${i}`}
-          className="ocean-bubble absolute block rounded-full border border-cyan-100/40 bg-cyan-100/10"
-          style={{
-            left: `${8 + i * 5.8}%`,
-            bottom: `${-10 - (i % 4) * 6}%`,
-            width: `${7 + (i % 4) * 4}px`,
-            height: `${7 + (i % 4) * 4}px`,
-            animationDelay: `${-i * 0.7}s`,
-            animationDuration: `${9 + (i % 5) * 1.3}s`,
-          }}
-        />
-      ))}
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden ocean-theme-sky">
+      <div className="ocean-theme-water ocean-depths">
+        {fish.map((item, i) => (
+          <span
+            key={item.body}
+            className={item.rainbow ? 'ocean-fish ocean-fish-rainbow' : 'ocean-fish'}
+            style={{
+              top: item.depth,
+              animationDelay: item.delay,
+              animationDuration: item.duration,
+              '--fish-home': `${8 + 19 * i}%`,
+              '--fish-scale': item.scale,
+              '--fish-body': item.body,
+              '--fish-tail': item.tail,
+            } as React.CSSProperties}
+          >
+            <span className="ocean-fish-tail" />
+            <span className="ocean-fish-body" />
+            <span className="ocean-fish-eye" />
+          </span>
+        ))}
+        {Array.from({ length: 16 }, (_, i) => (
+          <span key={i} className="ocean-bubble"
+            style={{
+              left: `${4 + i * 6.1}%`,
+              width: `${5 + (i % 4) * 3}px`,
+              animationDelay: `${-i * 2.3}s`,
+              animationDuration: `${8 + (i % 5) * 1.2}s`,
+            }}
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -6480,7 +6442,7 @@ function GoldThemeBackground() {
       {money.map((_, i) => (
         <span
           key={`money-${i}`}
-          className="gold-money absolute flex items-center justify-center rounded-md border border-yellow-200/70 bg-yellow-300 text-[10px] font-black text-yellow-950 shadow-lg shadow-yellow-900/30"
+          className="gold-money"
           style={{
             left: `${4 + ((i * 13) % 92)}%`,
             top: `${-18 - (i % 5) * 8}vh`,
@@ -6488,7 +6450,7 @@ function GoldThemeBackground() {
             animationDuration: `${7 + (i % 4) * 1.4}s`,
           }}
         >
-          £
+          <span>£</span>
         </span>
       ))}
 
@@ -6555,7 +6517,10 @@ function GoldThiefOverlay() {
   return (
     <div aria-hidden="true" className="gold-runway">
       <div className="gold-runner">
-        <div ref={thief} className="gold-thief gold-thief-under-taskbar">
+        <div ref={thief} className="gold-thief">
+          <span className="gold-glint" />
+          <span className="gold-glint" />
+          <span className="gold-glint" />
           <div className="gold-thief-head">
             <span className="gold-thief-mask" />
             <span className="gold-thief-eye eye-left" />
@@ -7663,7 +7628,7 @@ export default function App() {
       data-calm={calm}
       className={`relative min-h-screen overflow-hidden ${activeTheme.bg} text-zinc-100 ${activeTheme.id}-theme ${colours.primary ? 'has-custom-primary' : ''} ${colours.secondary ? 'has-custom-secondary' : ''}`}
     >
-      {!calm && view !== 'themes' && <>
+      {!calm && <>
         <ThemeBackground activeThemeId={activeTheme.id} volcanoEruptionKey={volcanoEruptionKey} />
         {activeTheme.id === 'cherry' && <CherryPetalsOverlay />}
         {activeTheme.id === 'gold' && <GoldThiefOverlay />}
@@ -7671,7 +7636,7 @@ export default function App() {
           <JapanCarOverlay onJumpUnlock={() => unlockThemeAction('japanCarJumped')} />
         )}
       </>}
-      {view !== 'themes' && <div className="theme-horizon"><ThemeLandscape id={activeTheme.id} /></div>}
+      {activeTheme.id !== 'forge' && view !== 'themes' && <div className="theme-horizon"><ThemeLandscape id={activeTheme.id} /></div>}
       {creatorAccessOpen && canOpenCreatorAccess && (
         <CreatorAccessDialog onCancel={() => setCreatorAccessOpen(false)} onUnlock={() => {
           setAllThemesUnlocked(true);
@@ -8127,118 +8092,6 @@ export default function App() {
         }
 
 
-        @keyframes bubble-rise {
-          0% {
-            transform: translate3d(0, 0, 0) scale(0.8);
-            opacity: 0;
-          }
-          16% {
-            opacity: 0.7;
-          }
-          100% {
-            transform: translate3d(20px, -110vh, 0) scale(1.2);
-            opacity: 0;
-          }
-        }
-
-        .ocean-bubble {
-          animation-name: bubble-rise;
-          animation-timing-function: linear;
-          animation-iteration-count: infinite;
-        }
-
-        .ocean-fish {
-          left: -90px;
-          height: 28px;
-          width: 74px;
-          animation-name: fish-swim;
-          animation-timing-function: linear;
-          animation-iteration-count: infinite;
-          filter: drop-shadow(0 0 12px var(--fish-shadow, rgba(125, 211, 252, 0.28)));
-        }
-
-        .ocean-fish-body {
-          position: absolute;
-          left: 14px;
-          top: 5px;
-          height: 20px;
-          width: 42px;
-          border-radius: 9999px 70% 70% 9999px;
-          background: linear-gradient(135deg, color-mix(in srgb, white 28%, var(--fish-body, #7dd3fc)), var(--fish-body, #7dd3fc));
-          border: 1px solid rgba(236, 254, 255, 0.55);
-        }
-
-        .ocean-fish-tail {
-          position: absolute;
-          left: 0;
-          top: 5px;
-          height: 20px;
-          width: 22px;
-          clip-path: polygon(100% 50%, 0 0, 25% 50%, 0 100%);
-          background: var(--fish-tail, #38bdf8);
-          animation: fish-tail-wiggle 0.55s ease-in-out infinite;
-          transform-origin: right center;
-        }
-
-        .ocean-fish-rainbow .ocean-fish-body {
-          background: linear-gradient(90deg, #ff4d4d, #ff9f1c, #ffe66d, #2ec4b6, #3a86ff, #a259ff, #ff4dcb);
-          background-size: 220% 100%;
-          animation: rainbow-fish-shift 2.8s linear infinite;
-        }
-
-        .ocean-fish-rainbow .ocean-fish-tail {
-          background: linear-gradient(180deg, #ff4d4d, #ff9f1c, #ffe66d, #2ec4b6, #3a86ff, #a259ff);
-          background-size: 100% 220%;
-          animation: fish-tail-wiggle 0.55s ease-in-out infinite, rainbow-fish-tail 2.2s linear infinite;
-        }
-
-        .ocean-fish-rainbow {
-          filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.35));
-        }
-
-        @keyframes rainbow-fish-shift {
-          0% { background-position: 0% 50%; }
-          100% { background-position: 100% 50%; }
-        }
-
-        @keyframes rainbow-fish-tail {
-          0% { background-position: 50% 0%; }
-          100% { background-position: 50% 100%; }
-        }
-
-        .ocean-fish-eye {
-          position: absolute;
-          right: 14px;
-          top: 10px;
-          height: 4px;
-          width: 4px;
-          border-radius: 9999px;
-          background: rgba(8, 47, 73, 0.85);
-        }
-
-        @keyframes fish-swim {
-          0% {
-            transform: translateX(-8vw) translateY(0px) scale(var(--fish-scale, 1));
-          }
-          28% {
-            transform: translateX(32vw) translateY(-12px) scale(var(--fish-scale, 1));
-          }
-          62% {
-            transform: translateX(72vw) translateY(10px) scale(var(--fish-scale, 1));
-          }
-          100% {
-            transform: translateX(112vw) translateY(-4px) scale(var(--fish-scale, 1));
-          }
-        }
-
-        @keyframes fish-tail-wiggle {
-          0%, 100% {
-            transform: rotate(-9deg);
-          }
-          50% {
-            transform: rotate(9deg);
-          }
-        }
 
         .royal-lightning {
           position: absolute;
@@ -8303,106 +8156,6 @@ export default function App() {
           animation-timing-function: ease-in-out;
           animation-iteration-count: infinite;
           box-shadow: 0 0 12px rgba(235, 210, 255, 0.5);
-        }
-
-        @keyframes money-fall {
-          0% { transform: translate3d(0, -8vh, 0) rotate(-18deg); opacity: 0; }
-          10% { opacity: 0.95; }
-          45% { transform: translate3d(24px, 48vh, 0) rotate(18deg); }
-          100% { transform: translate3d(-18px, 122vh, 0) rotate(380deg); opacity: 0; }
-        }
-
-        .gold-thief {
-          position: relative;
-          height: 56px;
-          width: 56px;
-          transition: transform 0.16s ease-out, opacity 0.18s ease-out;
-          filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
-        }
-
-        .gold-thief-under-taskbar {
-          transform-origin: top center;
-        }
-
-        .gold-thief-head {
-          position: absolute;
-          left: 15px;
-          top: 0;
-          height: 22px;
-          width: 22px;
-          border-radius: 9999px;
-          background: #facc15;
-          border: 2px solid rgba(255, 247, 194, 0.7);
-        }
-
-        .gold-thief-mask {
-          position: absolute;
-          left: 2px;
-          top: 8px;
-          height: 7px;
-          width: 18px;
-          border-radius: 9999px;
-          background: #111827;
-        }
-
-        .gold-thief-eye {
-          position: absolute;
-          top: 10px;
-          height: 2px;
-          width: 2px;
-          border-radius: 9999px;
-          background: #fef3c7;
-          z-index: 2;
-        }
-
-        .gold-thief-eye.eye-left { left: 7px; }
-        .gold-thief-eye.eye-right { right: 7px; }
-
-        .gold-thief-body {
-          position: absolute;
-          left: 13px;
-          top: 24px;
-          height: 25px;
-          width: 27px;
-          border-radius: 14px 14px 18px 18px;
-          background: repeating-linear-gradient(90deg, #111827 0 8px, #fef3c7 8px 14px);
-          border: 2px solid rgba(255, 247, 194, 0.42);
-        }
-
-        .gold-thief-bag {
-          position: absolute;
-          right: -17px;
-          top: 3px;
-          height: 20px;
-          width: 19px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          border-radius: 9999px 9999px 9999px 6px;
-          background: #78350f;
-          color: #fde68a;
-          font-size: 9px;
-          font-weight: 1000;
-          transform: rotate(12deg);
-        }
-
-        .gold-thief-leg {
-          position: absolute;
-          top: 48px;
-          height: 15px;
-          width: 5px;
-          border-radius: 9999px;
-          background: #111827;
-          transform-origin: top center;
-          animation: thief-legs 0.45s ease-in-out infinite;
-        }
-
-        .gold-thief-leg.leg-left { left: 19px; }
-        .gold-thief-leg.leg-right { left: 32px; animation-delay: 0.22s; }
-
-        @keyframes thief-legs {
-          0%, 100% { transform: rotate(25deg); }
-          50% { transform: rotate(-25deg); }
         }
 
         @keyframes ember-rise {

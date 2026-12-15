@@ -2,27 +2,16 @@
 [data-forge-theme] {
   --theme-surface: color-mix(in srgb, var(--color-zinc-900) 95%, var(--color-orange-400));
   --theme-accent: var(--color-orange-300);
+}
+[data-forge-theme]:not(.forge-theme) {
   background-color: var(--color-zinc-950);
   background-image: radial-gradient(ellipse 95% 36rem at 70% 0%, color-mix(in srgb, var(--theme-accent) 10%, transparent), transparent 92%);
 }
-[data-forge-theme="forge"] {
-  --color-zinc-950: #110f15;
-  --color-zinc-900: #1f1b23;
-  --color-zinc-800: #352f3a;
-  --color-zinc-700: #4e4653;
-  --color-zinc-400: #b9b2bf;
-  --color-zinc-500: #a59cac;
-  --color-orange-200: #ffd5b7;
-  --color-orange-300: #ffb783;
-  --color-orange-400: #ff9958;
-  --color-orange-700: #b94b16;
-  --color-orange-800: #9d360c;
-}
-[data-forge-theme] .taskbar-solid {
+[data-forge-theme]:not(.forge-theme) .taskbar-solid {
   border-color: color-mix(in srgb, var(--theme-accent) 17%, var(--color-zinc-950));
   box-shadow: 0 3px 18px #09081415;
 }
-[data-forge-theme] .palette-button {
+[data-forge-theme]:not(.forge-theme) .palette-button {
   box-shadow: 0 2px 10px color-mix(in srgb, var(--theme-accent) 12%, transparent), inset 0 1px #fff2;
 }
 .theme-horizon {
@@ -44,26 +33,29 @@
     mask-image: linear-gradient(to right, transparent, #0004 37%, black 59%, #000d 84%, transparent),
       linear-gradient(black 28%, transparent);
   }
-  [data-forge-theme] .forge-hero > div:first-child > p { max-width: 34rem; }
+  [data-forge-theme]:not(.forge-theme) .forge-hero > div:first-child > p { max-width: 34rem; }
   :is(.ocean-theme, .japan-theme) .theme-horizon { left: 41%; }
   :is(.gold-theme, .arctic-theme) .theme-horizon { left: 53%; }
 }
 [data-forge-theme="cyber"] .forge-hero > .palette-panel { background-color: var(--color-zinc-900); }
 [data-forge-theme]:is(.cherry-theme, .valentine-theme) .forge-hero::before { display: none; }
-[data-forge-theme] .forge-scene-art, [data-forge-theme] .arctic-ridgeline { display: none; }
-[data-forge-theme] .forge-hero {
+[data-forge-theme] .forge-scene-art:not(.volcano-theme-bg *), [data-forge-theme] .arctic-ridgeline,
+.volcano-theme-bg .forge-scene-art > :not(.volcano-ember) { display: none; }
+.cyber-theme .theme-horizon { opacity: .38; }
+[data-forge-theme]:not(.forge-theme) .forge-hero {
   position: relative;
   isolation: isolate;
 }
-[data-forge-theme] .forge-hero::after {
+[data-forge-theme]:not(.forge-theme) .forge-hero::after {
   content: '';
   position: absolute;
   z-index: -1;
   pointer-events: none;
   inset: -2rem 36% -2rem -4rem;
+  mask-image: linear-gradient(to right, transparent, black 10%);
   background: radial-gradient(ellipse at 25% 49%, color-mix(in srgb, var(--color-zinc-950) 84%, transparent), transparent 73%);
 }
-[data-forge-theme] .forge-hero > .palette-panel {
+[data-forge-theme]:not(.forge-theme) .forge-hero > .palette-panel {
   border-color: color-mix(in srgb, var(--theme-accent) 25%, var(--color-zinc-900));
   box-shadow: 0 18px 44px #04061222;
 }
@@ -187,6 +179,18 @@
   letter-spacing: -.035em;
 }
 .theme-caption p { font-size: .94rem; color: #fffefd; text-shadow: 0 1px 3px #0d071d; }
+.theme-feature[data-preview="forge"] {
+  background: #09090b;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+}
+.theme-feature[data-preview="forge"]::after { content: none; }
+.theme-feature[data-preview="forge"] .theme-label { background: #ff890410; color: #ffb86a; border-color: #ff890438; }
+.theme-feature[data-preview="forge"] h2 span { color: #ff8904; }
+.theme-feature[data-preview="forge"] p { color: #d4d4d8; text-shadow: none; }
+.theme-classic-mark { width: clamp(3.25rem, 16%, 6.5rem); margin-right: clamp(1.25rem, 3vw, 2rem); }
+.theme-classic-preview { width: 100%; height: 100%; object-fit: contain; background: #09090b; }
 .theme-editor {
   display: grid;
   align-content: center;

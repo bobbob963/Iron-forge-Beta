@@ -96,7 +96,7 @@ export function JapanLeaves() {
 }
 
 export function CyberRain() {
-  const codeRain = Array.from({ length: 26 }, (_, i) => i);
+  const codeRain = Array.from({ length: 10 }, (_, i) => i);
 
   return (
     <div className="theme-atmosphere" aria-hidden="true">
@@ -105,10 +105,10 @@ export function CyberRain() {
           key={`code-${i}`}
           className="cyber-code absolute font-mono text-xs font-black text-emerald-300/45"
           style={{
-            left: `${2 + i * 4}%`,
+            left: `${4 + i * 10}%`,
             top: `${-25 - (i % 6) * 12}vh`,
-            animationDelay: `${-i * 0.32}s`,
-            animationDuration: `${6 + (i % 5) * 0.8}s`,
+            animationDelay: `${-i * 2.15}s`,
+            animationDuration: `${13 + (i % 5) * 1.3}s`,
           }}
         >
           {i % 3 === 0 ? '101' : i % 3 === 1 ? '011' : 'IFM'}

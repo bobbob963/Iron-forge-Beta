@@ -1,0 +1,114 @@
+/* Keep the fish and their bubbles inside the water below the illustrated hull. */
+.ocean-theme .ocean-depths {
+  position: absolute;
+  inset: 18.5rem 0 0;
+  overflow: hidden;
+  container-type: size;
+  background: linear-gradient(transparent, #55c0bc38 5rem, #459eb459 49%, #1e73977d);
+}
+@media (min-width: 768px) {
+  .ocean-theme[data-calm=false] .forge-hero { padding-bottom: 1.875rem; }
+}
+@media (max-width: 580px) {
+  .ocean-theme .ocean-depths { top: 15.1rem; }
+}
+.ocean-fish {
+  position: absolute;
+  width: 58px;
+  height: 30px;
+  left: var(--fish-home);
+  transform: scale(var(--fish-scale));
+  opacity: .78;
+  filter: drop-shadow(0 3px 5px #0c4a6444);
+}
+.ocean-fish:nth-child(even) { scale: -1 1; }
+.ocean-fish-body, .ocean-fish-tail, .ocean-fish-eye {
+  position: absolute;
+  top: 5px;
+  height: 20px;
+}
+.ocean-fish-body {
+  left: 14px;
+  width: 42px;
+  border-radius: 75% 55% 55% 75%;
+  background: linear-gradient(165deg, var(--fish-tail), var(--fish-body) 58%, #fff9df);
+  border: 1px solid #ecfeffab;
+}
+.ocean-fish-tail {
+  width: 22px;
+  left: 0;
+  clip-path: polygon(100% 50%, 0 0, 25% 50%, 0 100%);
+  background: var(--fish-tail);
+  transform-origin: right center;
+}
+.ocean-fish-eye {
+  left: 45px;
+  top: 11px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #08304e;
+}
+.ocean-fish-rainbow .ocean-fish-body, .ocean-fish-rainbow .ocean-fish-tail {
+  background: linear-gradient(90deg, #ff6363, #ffae35, #ffe66d, #2ec4b6, #418aff, #bc8fff, #ff7ccb);
+  background-size: 160% 100%;
+}
+.ocean-bubble {
+  position: absolute;
+  bottom: -1rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #e1fcffbf;
+  box-shadow: inset 1px 1px 2px #fff9, 0 1px 2px #17799733;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-calm=false] .ocean-sailboat { animation: ocean-sail 24s ease-in-out infinite; }
+  [data-calm=false] .ocean-hull {
+    transform-origin: 417px 142px;
+    animation: ocean-roll 4.8s ease-in-out infinite;
+  }
+  [data-calm=false] .ocean-wake { animation: ocean-wake 2.4s ease-in-out infinite alternate; }
+  [data-calm=false] .ocean-shoal { animation: ocean-shoal 17s ease-in-out infinite alternate; }
+  [data-calm=false] .ocean-fish {
+    left: -80px;
+    animation: fish-swim linear infinite;
+  }
+  [data-calm=false] .ocean-fish:nth-child(even) { animation-direction: reverse; }
+  [data-calm=false] .ocean-fish-tail { animation: fish-tail-wiggle .65s ease-in-out infinite alternate; }
+  [data-calm=false] .ocean-fish-rainbow .ocean-fish-body { animation: rainbow-fish-shift 3s ease-in-out infinite alternate; }
+  [data-calm=false] .ocean-bubble { animation: ocean-bubble-rise linear infinite; }
+}
+@keyframes ocean-sail {
+  0%, 100% { transform: translateX(-4px); }
+  50% { transform: translateX(-61px); }
+}
+@keyframes ocean-roll {
+  0%, 100% { transform: translateY(1.8px) rotate(-1.7deg); }
+  50% { transform: translateY(-2.2px) rotate(1.8deg); }
+}
+@keyframes ocean-wake {
+  from { opacity: .55; transform: translateX(-5px); }
+  to { opacity: .95; transform: translateX(5px); }
+}
+@keyframes ocean-shoal {
+  from { transform: translate(-42px, 2px); }
+  to { transform: translate(32px, -4px); }
+}
+@keyframes fish-swim {
+  0% { translate: 0 0; }
+  25% { translate: calc(25vw + 40px) -3px; }
+  50% { translate: calc(50vw + 80px) 3px; }
+  75% { translate: calc(75vw + 120px) -3px; }
+  100% { translate: calc(100vw + 160px) 0; }
+}
+@keyframes fish-tail-wiggle {
+  from { transform: rotate(-10deg) scaleX(.84); }
+  to { transform: rotate(9deg); }
+}
+@keyframes rainbow-fish-shift { to { background-position: 100% 50%; } }
+@keyframes ocean-bubble-rise {
+  0% { opacity: 0; transform: translate(0, 0) scale(.65); }
+  18%, 76% { opacity: .85; }
+  100% { opacity: 0; transform: translate(16px, calc(-100cqh - 1rem)) scale(1.15); }
+}

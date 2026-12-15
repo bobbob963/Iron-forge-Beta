@@ -1,15 +1,14 @@
 import { memo, useId } from 'react';
+import './oceanMotion.css';
 
 // Skies, horizon light, distant hills, near hills and foreground silhouettes.
 const colours: Record<string, [string, string, string, string, string, string]> = {
-  forge: ['#302036', '#fb7544', '#ffe19c', '#b74439', '#682b36', '#231927'],
   cherry: ['#904576', '#fec4c2', '#fff3de', '#c77994', '#984e7a', '#482840'],
   ocean: ['#087b9e', '#8de7dc', '#fff6cc', '#3aabba', '#137995', '#0d435d'],
   royal: ['#241447', '#b387f6', '#ffe3ff', '#8254bc', '#503583', '#271944'],
   gold: ['#a45429', '#ffe085', '#fff8c5', '#eea544', '#b96927', '#6a372c'],
   valentine: ['#7e2351', '#ff9c93', '#ffdfbf', '#d04e69', '#962b54', '#4b1c3d'],
   japan: ['#20365a', '#ffac81', '#ff624d', '#827080', '#414159', '#191c33'],
-  cyber: ['#061c30', '#12c9b3', '#abffe2', '#097276', '#123452', '#071b2c'],
   arctic: ['#172652', '#76cfe2', '#e2fffe', '#6e9bc6', '#365a90', '#1d305c'],
   volcano: ['#291535', '#f44424', '#ffc565', '#ac2634', '#532441', '#21182d'],
   god: ['#4d8ec0', '#fce3b2', '#fff8dc', '#dfb990', '#9e7f69', '#674751'],
@@ -26,15 +25,6 @@ function PineLine({ colour }: { colour: string }) {
 
 function Silhouette({ id, light, dark, middle }: { id: string; light: string; dark: string; middle: string }) {
   switch (id) {
-    case 'forge':
-      return <>
-        <path fill={dark} d="M228 214l38-49 67-10 21-20 40-6 48 12 85 58 73-7v48H0v-18z" />
-        <path fill={dark} d="M333 156v-36h-9l33-24v-8h9v9l29 20h-6v39h-19v-32h-20v32zm68 1v-51h-6l13-7V61h-2v-5h18v5h-2v38l11 6h-5v48z" />
-        <path fill={light} d="M343 112h6v7h-6zm10 0h6v7h-6zm15 0h6v7h-6zm11 0h6v7h-6zm28-1h3v16h-3zm8 0h3v16h-3z" />
-        <path fill={light} opacity=".56" d="M411 49c-20-4-20-19-35-20-19 2-25-4-35-19 34 18 64-4 70 39Z" />
-        <path fill="#ffc26a" d="M366 155l-15 8 31 10-53 16 21 11-63 40h116l-26-32-25-17 42-19-34-10 8-7Z" />
-        <PineLine colour={dark} />
-      </>;
     case 'arctic':
       return <>
         <path fill={middle} d="M107 194 280 39 320 90 343 77 473 191Z" />
@@ -48,22 +38,6 @@ function Silhouette({ id, light, dark, middle }: { id: string; light: string; da
         <path fill="#fff0dc" d="M186 113 245 68H259L315 113 283 99 284 110 265 94 259 104 246 91 227 109 228 98Z" />
         <path fill={dark} d="M354 69q70 18 140 0l-6 11q-61 14-128 0Zm15 19h110v6H369Zm10 2h10l-6 112h-12zm82 0h10l8 112h-12zm-99 15h126v7H362zm58-12h8v13h-8Z" />
         <PineLine colour={dark} />
-      </>;
-    case 'cyber':
-      return <>
-        {Array.from({ length: 22 }, (_, i) => {
-          const x = i * 29;
-          const y = 48 + (i * 43) % 86;
-          return <g key={i}>
-            <path fill={i % 3 ? dark : middle} d={`M${x} 170V${y}h9v-8h2v8h13v${170-y}Z`} />
-            <path stroke={i % 3 ? '#8bffe6' : '#ff74ce'} strokeWidth="3" strokeDasharray="3 6" opacity=".8" d={`M${x+5} ${y+6}v${157-y}m6 0V${y+6}`} />
-          </g>;
-        })}
-        <path fill={dark} d="M0 160H600V240H0Z" />
-        <g stroke="#64ffdf" strokeWidth="1" opacity=".55">
-          {[160, 165, 174, 187, 208, 235].map(y => <path key={y} d={`M0 ${y}H600`} />)}
-          {Array.from({ length: 23 }, (_, i) => <path key={i} d={`M${198 + i*10} 160L${i*53-275} 240`} />)}
-        </g>
       </>;
     case 'volcano':
       return <>
@@ -80,11 +54,31 @@ function Silhouette({ id, light, dark, middle }: { id: string; light: string; da
       </g>;
     case 'ocean':
       return <>
-        <path fill="#ffffff" d="M371 132 418 55V132Zm53 0V68l37 64Z" />
-        <path fill={dark} d="M364 135h105l-12 12h-76ZM20 102l14-8 15 9-15-4z" />
-        <path fill={middle} d="M0 134Q66 117 144 133T300 141T460 143T600 125V240H0Z" />
-        <path fill="none" stroke={light} strokeWidth="2" opacity=".73" d="M41 155q65-23 133 2t129 3m-101 20q50 10 110-7t100-4m32 7q45 7 107-13" />
-        <path fill={dark} d="M0 158q61-8 149 25t226 1 225-10v66H0Z" />
+        <path fill={dark} d="M20 102l14-8 15 9-15-4z" />
+        <path fill={middle} d="M0 134Q66 117 144 133T300 141Q470 135 600 125V240H0Z" />
+        <g className="ocean-sailboat">
+          <g className="ocean-hull">
+            <path stroke={dark} strokeWidth="1.8" d="M421 49v88" />
+            <path fill="#fb795a" d="M420 49v10l-19-5Z" />
+            <path fill="#fffef4" d="M371 130Q400 101 418 56V130Zm54 0V68q13 38 37 62Z" />
+            <path fill="#d8eff2" d="M371 130q30-9 47-74v74Z" opacity=".55" />
+            <path fill={dark} d="M364 134q56 4 105-1l-12 15h-76Z" />
+            <path stroke={light} strokeWidth="1.5" d="M377 137q43 4 83-1" />
+          </g>
+          <path fill={middle} d="M351 144q15-4 45 0t54 0 34 0v10H351Z" />
+          <path className="ocean-wake" fill="none" stroke="#dcfffc" strokeLinecap="round" strokeWidth="2" d="M351 144q15-4 45 0t54 0 34 0m-99 5h31m9 0h21" />
+        </g>
+        <path fill="none" stroke={light} strokeWidth="2" opacity=".63" d="M41 155q65-23 133 2t129 3m209-7q19 1 39-4" />
+        <path fill={dark} opacity=".6" d="M0 158q61-8 149 25t226 1 225-10v66H0Z" />
+        <g className="ocean-shoal">
+          {[[262,183,1],[335,170,.82],[365,187,.6],[455,170,.7]].map(([x,y,size],i)=>
+            <g key={x} transform={`translate(${x} ${y}) scale(${size})`}>
+              <path fill={['#ffa973','#8ce2f4','#f8cd76','#a1f4ce'][i]} d="M-10 0Q-3-12 13 0-3 11-10 0L-18 6-16 0-18-6Z" />
+              <circle fill={dark} cx="6" cy="-1" r="1.3" />
+              <circle fill="none" stroke="#cff9fc" cx="17" cy="-8" r="2.1" />
+            </g>
+          )}
+        </g>
       </>;
     case 'cherry':
       return <>
@@ -125,6 +119,23 @@ function Silhouette({ id, light, dark, middle }: { id: string; light: string; da
 
 export const ThemeLandscape = memo(function ThemeLandscape({ id }: { id: string }) {
   const gradientId = useId();
+  if (id === 'forge') {
+    return <img className="theme-classic-preview" src={`${import.meta.env.BASE_URL}theme-previews/forge.webp`} width="512" height="200" alt="" />;
+  }
+  if (id === 'cyber') {
+    return <svg className="theme-landscape" aria-hidden="true" viewBox="0 0 600 240" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
+          <stop stopColor="#061725" /><stop offset=".78" stopColor="#14575e" />
+        </linearGradient>
+      </defs>
+      <rect width="600" height="240" fill={`url(#${gradientId})`} />
+      <circle cx="360" cy="80" r="25" fill="#9edcd3" />
+      <path fill="#0c343f" d="M0 160H65V133H126V153H161V104H202V145H221V130H255V164H307V147H355V158H399V114H455V149H505V128H560V166H600V240H0Z" />
+      <path fill="#071d2a" d="M0 144H81V175H171V152H231V169H264V115H300V180H373V165H421V86H456V135H481V180H532V154H600V240H0Z" />
+      <path stroke="#75d9c4" opacity=".8" strokeWidth="3" d="M274 129h6m5 0h6m-17 11h6m151-40h6m0 12h6m-11 26h6m29 14h6" />
+    </svg>;
+  }
   const [sky, horizon, light, far, middle, dark] = colours[id];
   const sunX = ['cherry', 'japan', 'valentine', 'royal', 'ocean'].includes(id) ? 180 : 393;
   return <svg className="theme-landscape" aria-hidden="true" viewBox="0 0 600 240" preserveAspectRatio="xMidYMid slice">
@@ -146,6 +157,6 @@ export const ThemeLandscape = memo(function ThemeLandscape({ id }: { id: string 
     <path fill={far} d="M0 114 65 79 95 85 134 114 185 120 225 128 301 100 350 123 400 135 488 110 522 89 565 85 600 60V240H0Z" />
     <path fill={middle} opacity=".87" d="M0 120 86 139 141 152 224 177 301 165 382 180 491 121 536 146 600 116V240H0Z" />
     <Silhouette id={id} light={light} dark={dark} middle={middle} />
-    {id !== 'cyber' && <path fill={dark} d="M0 160 112 185 186 210 273 204 334 213 410 201 499 191 600 152V240H0Z" />}
+    <path fill={dark} d="M0 160 112 185 186 210 273 204 334 213 410 201 499 191 600 152V240H0Z" />
   </svg>;
 });

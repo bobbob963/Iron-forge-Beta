@@ -91,11 +91,13 @@ export default function ThemeGallery({ themes, active, unlockedIds, stageCount, 
         </button>
       </header>
       <div className="theme-studio">
-        <div className="theme-feature" data-tour="equipped-theme">
-          <ThemeLandscape id={active.id} />
+        <div className="theme-feature" data-tour="equipped-theme" data-preview={active.id}>
+          {active.id === 'forge'
+            ? <img className="theme-classic-mark" src={`${import.meta.env.BASE_URL}hammer.svg`} alt="" />
+            : <ThemeLandscape id={active.id} />}
           <div className="theme-caption" aria-live="polite">
             <span className="theme-label"><Check size={15} /> Active theme</span>
-            <h2>{active.name}</h2>
+            <h2>{active.id === 'forge' ? <>Default <span>Forge</span></> : active.name}</h2>
             <p>{active.description}</p>
           </div>
         </div>

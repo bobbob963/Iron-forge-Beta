@@ -1,25 +1,25 @@
-import { Microscope, Palette, Pause, SlidersHorizontal } from 'lucide-react';
+import { Microscope, Palette, Pause, Sailboat } from 'lucide-react';
 
 // For each release give this entry a new stable ID and replace the date and changes.
 // Rebuilding the same release should never interrupt revision with another notice.
 export const releaseNotes = {
-  id: '2026-12-15.1',
+  id: '2026-12-15.2',
   date: '15 December 2026',
   changes: [
     {
       icon: Microscope,
       title: 'Biology Christmas Revision',
-      detail: 'Find Recommended Topics 1 and 2 under Year 11 → Bio → Stages.',
+      detail: 'Topics 1 and 2 are marked Recommended in Year 11 → Bio → Stages.',
     },
     {
       icon: Palette,
-      title: 'Illustrated theme gallery',
-      detail: 'Filter all 11 themes and preview locked designs.',
+      title: 'A new theme gallery',
+      detail: 'Preview locked themes, try a simpler Cyber Forge or keep the original black and orange.',
     },
     {
-      icon: SlidersHorizontal,
-      title: 'Custom colours',
-      detail: 'Unlock Cherry Blossom and Ocean Forge to customise buttons and panels.',
+      icon: Sailboat,
+      title: 'Ocean, Japan and Gold',
+      detail: 'Watch the boat sail above the fish, stop the car for a jump or make the thief dodge.',
     },
     {
       icon: Pause,

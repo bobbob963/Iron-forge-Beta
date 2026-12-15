@@ -24,11 +24,6 @@ export function JapanThemeBackground() {
 export function CyberThemeBackground() {
   return (
     <div className="forge-scene cyber-theme-bg" aria-hidden="true">
-      <div className="cyber-grid" />
-      <svg className="forge-scene-art cyber-traces" viewBox="0 0 720 280" fill="none" stroke="currentColor" strokeWidth="1.4">
-        <path d="M34 216h80l53-53h110l59-59h109l42-42h218M98 229h58l52-52h94l56-56h100l42-42h205M266 260v-32l34-34h78l51-51h116l27-27h133M360 50h75l31-31h130" />
-        <g fill="#91ebcc">{[[34,216],[98,229],[266,260],[360,50],[596,19],[545,143]].map(([x,y]) => <circle key={x} cx={x} cy={y} r="3" />)}</g>
-      </svg>
       <CyberRain />
     </div>
   );
@@ -121,8 +116,10 @@ export function JapanCarOverlay({ onJumpUnlock }: { onJumpUnlock: () => void }) 
         }
         if (!blocked || jumpedAt) x += dt * speed;
         car!.classList.toggle('japan-supra-burnout', Boolean(blocked && !jumpedAt));
-        const lift = jumpedAt ? -13 * Math.sin(Math.PI * Math.min((now - jumpedAt) / 550, 1)) : 0;
-        car!.style.transform = `translate3d(${x}px, ${lift}px, 0)`;
+        const arc = jumpedAt ? Math.min((now - jumpedAt) / 620, 1) : 0;
+        const lift = -18 * Math.sin(Math.PI * arc);
+        const pitch = -9 * Math.sin(2 * Math.PI * arc);
+        car!.style.transform = `translate3d(${x}px, ${lift}px, 0) rotate(${pitch}deg)`;
         if (x < window.innerWidth + 10) frame = requestAnimationFrame(tick);
         else { car!.hidden = true; nextRun = window.setTimeout(drive, 2000 + Math.random() * 25000); }
       }
