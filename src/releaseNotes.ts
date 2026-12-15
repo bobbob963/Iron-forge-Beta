@@ -1,6 +1,6 @@
-import { ChartBar, CircleHelp, Compass, Maximize2, Microscope, Monitor, Palette, Pause, Sailboat, Shuffle, Target, Trophy, type LucideIcon } from 'lucide-react';
+import { ChartBar, CircleHelp, Compass, Timer, Maximize2, Microscope, Monitor, Palette, Pause, Sailboat, Shuffle, Target, Trophy, type LucideIcon } from 'lucide-react';
 
-export type UpdateStop = 'topics' | 'explanations' | 'background' | 'daily' | 'super' | 'updates' | 'biology' | 'gallery' | 'effects' | 'calm';
+export type UpdateStop = 'clock' | 'topics' | 'explanations' | 'background' | 'daily' | 'super' | 'updates' | 'biology' | 'gallery' | 'effects' | 'calm';
 export type Release = {
   id: string;
   date: string;
@@ -11,6 +11,17 @@ export type Release = {
 // Prepend only new highlights. Keep old entries and their YYYY-MM-DD.sequence IDs
 // intact so a returning visitor sees everything added since their last visit.
 export const releases: Release[] = [
+  {
+    id: '2026-12-15.8',
+    date: '15 December 2026',
+    changes: [
+      {
+        stop: 'clock', icon: Timer,
+        title: 'Revision clock pauses automatically',
+        detail: 'The clock runs during unmarked Stages, Daily Tests and Super Tests. It pauses on General, in the Stages list, after marking, when you switch away and after a minute without input. Answer, scroll through the questions or choose Resume to continue. Stats and break reminders use the same active time.',
+      },
+    ],
+  },
   {
     id: '2026-12-15.7',
     date: '15 December 2026',

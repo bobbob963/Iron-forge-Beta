@@ -1,7 +1,7 @@
 import type { TourStep } from './ForgeTour';
 import type { UpdateStop } from './releaseNotes';
 
-type Step = TourStep & { view: 'home' | 'stages' | 'themes' | 'settings' | 'biologyPreview' | 'daily' | 'dailyPreview' | 'topicPreview' | 'explanationPreview' };
+type Step = TourStep & { view: 'home' | 'stages' | 'general' | 'themes' | 'settings' | 'biologyPreview' | 'daily' | 'dailyPreview' | 'topicPreview' | 'explanationPreview' };
 export type UpdateWalk = { steps: Step[]; index: number; scroll: number };
 
 export function updateSteps(stops: UpdateStop[], hasStages: boolean): Step[] {
@@ -32,6 +32,11 @@ export function updateSteps(stops: UpdateStop[], hasStages: boolean): Step[] {
     instruction: hasStages
       ? 'Check the subject and year here. Mark Daily Test saves your score to that selection. Reset gives you a new mix, even after a reload.'
       : 'When this year has no questions for your subject, you’ll see available tests here. Choose one to switch and start, or cancel to keep your current selection.',
+  });
+  if (stops.includes('clock')) steps.push({
+    id: 'new-clock', view: 'general', action: 'continue', target: '[data-update="clock-preview"]',
+    title: 'Your clock pauses here',
+    instruction: 'This is an example. General, Stats and marked answers keep your time on hold. Open a test to start. After a minute without input, scroll through the questions, answer one or choose Resume.',
   });
   if (stops.includes('topics')) steps.push({
     id: 'new-topics', view: 'topicPreview', action: 'continue', target: '[data-update="topic-preview"]',

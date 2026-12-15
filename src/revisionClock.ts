@@ -1,12 +1,13 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { createQuestionTimer, type ClockEvent, type ClockStatus } from './questionTime';
 import {
   activitySummary, addRevisionTime, mergeNewerYears, mondayStart, nextMonday, restoreActivity,
   selectYear, unassignedTime, updateYear, type SavedClock, type YearClock,
 } from './revisionActivity';
 
-const revisionViews = new Set(['general', 'stages', 'topic', 'daily', 'superTest']);
-export const isRevisionView = (view: string) => revisionViews.has(view);
+const clockViews = new Set(['general', 'stages', 'topic', 'daily', 'superTest']);
+export const showsRevisionClock = (view: string) => clockViews.has(view);
 
 function seconds(value: unknown) {
   const number = Number(value);
@@ -49,12 +50,18 @@ function useCurrentWeek() {
   return week;
 }
 
-export function useRevisionClock(saved: SavedClock | null, view: string, subject: string, workMinutes: number, year = saved?.selectedSection ?? 'Year 10 EOYs', saveEnabled = false) {
+export function useRevisionClock(
+  saved: SavedClock | null, { paper, covered }: { paper: string | null; covered: boolean },
+  subject: string, workMinutes: number, year = saved?.selectedSection ?? 'Year 10 EOYs', saveEnabled = false,
+) {
   const workSeconds = workMinutes * 60;
   const [ledger, setLedger] = useState(() => restoreActivity(saved, year, workSeconds));
   const yearClock = useMemo(() => selectYear(ledger, year, workSeconds), [ledger, year, workSeconds]);
   const week = useCurrentWeek();
-  const activeSubject = isRevisionView(view) && yearClock.breakEndsAt === null ? subject : null;
+  const [status, setStatus] = useState<ClockStatus>('paused');
+  // A temporary menu can pause a paper without giving an idle one a new minute.
+  const timer = useMemo(() => paper && yearClock.breakEndsAt === null ? createQuestionTimer() : null,
+    [paper, yearClock.breakEndsAt]);
   const clock = useMemo(() => ({
     revisionSeconds: yearClock.revisionSeconds,
     revisionSecondsBySubject: yearClock.revisionSecondsBySubject,
@@ -85,46 +92,59 @@ export function useRevisionClock(saved: SavedClock | null, view: string, subject
   }, [saveEnabled, year, workSeconds]);
 
   useLayoutEffect(() => {
-    if (!activeSubject) return;
-    const subjectId = activeSubject;
-    let last: number | null = null;
-    let tick: number | undefined;
-    function settle() {
-      if (last === null) return;
+    if (!timer || covered) return;
+    const measure = timer;
+    let interval: number | undefined;
+    function update(event: ClockEvent) {
       const now = Math.round(performance.now());
-      const elapsed = now - last;
-      last = now;
-      if (elapsed <= 0) return;
-      const startAt = Date.now() - elapsed;
-      setLedger(previous => addRevisionTime(previous, year, subjectId, workSeconds, startAt, elapsed));
-    }
-    function stop() {
-      window.clearInterval(tick);
-      settle();
-      last = null;
-    }
-    function hide() {
-      // Commit the last fraction of the visible session before the browser freezes the page.
-      flushSync(stop);
-    }
-    function syncVisibility() {
-      if (document.hidden) hide();
-      else if (last === null) {
-        last = Math.round(performance.now());
-        tick = window.setInterval(settle, 1000);
+      const { status, elapsed, from } = measure(event, now);
+      if (elapsed > 0) {
+        const startAt = Date.now() - (now - from);
+        setLedger(previous => addRevisionTime(previous, year, subject, workSeconds, startAt, elapsed));
+      }
+      setStatus(status);
+      if (status === 'running' && interval === undefined) {
+        interval = window.setInterval(() => update('tick'), 1000);
+      } else if (status !== 'running' && interval !== undefined) {
+        window.clearInterval(interval);
+        interval = undefined;
       }
     }
-    if (!document.hidden) syncVisibility();
-    document.addEventListener('visibilitychange', syncVisibility);
-    window.addEventListener('pagehide', hide);
-    window.addEventListener('pageshow', syncVisibility);
+    function pause() {
+      // Save the last fraction of active time before a background page freezes.
+      flushSync(() => update('pause'));
+    }
+    function sync() {
+      if (document.hidden || !document.hasFocus()) pause();
+      else update('focus');
+    }
+    function interact(event: Event) {
+      if (document.hidden || !document.hasFocus()) return;
+      const target = event.target;
+      const onQuestion = target instanceof Element && target.closest('[data-question-work]');
+      const reading = target === document.body && event instanceof KeyboardEvent &&
+        ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key);
+      const resume = event.type === 'click' && target instanceof Element && target.closest('[data-clock-resume]');
+      if (onQuestion || reading || resume) update('activity');
+    }
+    const inputs = ['pointerdown', 'click', 'input', 'keydown', 'wheel', 'touchmove'];
+    if (!document.hidden && document.hasFocus()) update('focus');
+    document.addEventListener('visibilitychange', sync);
+    window.addEventListener('blur', pause);
+    window.addEventListener('focus', sync);
+    window.addEventListener('pagehide', pause);
+    window.addEventListener('pageshow', sync);
+    for (const name of inputs) document.addEventListener(name, interact, { capture: true, passive: true });
     return () => {
-      document.removeEventListener('visibilitychange', syncVisibility);
-      window.removeEventListener('pagehide', hide);
-      window.removeEventListener('pageshow', syncVisibility);
-      stop();
+      document.removeEventListener('visibilitychange', sync);
+      window.removeEventListener('blur', pause);
+      window.removeEventListener('focus', sync);
+      window.removeEventListener('pagehide', pause);
+      window.removeEventListener('pageshow', sync);
+      for (const name of inputs) document.removeEventListener(name, interact, true);
+      update('pause');
     };
-  }, [activeSubject, year, workSeconds]);
+  }, [timer, covered, subject, year, workSeconds]);
 
   function changeYearClock(update: (record: YearClock) => YearClock) {
     setLedger(previous => updateYear(previous, year, update(selectYear(previous, year, workSeconds))));
@@ -141,6 +161,7 @@ export function useRevisionClock(saved: SavedClock | null, view: string, subject
   }
   return {
     clock, startBreak, restartWorkBlock, resetClock,
+    clockStatus: timer && !covered ? status : 'paused',
     yearActivity: activitySummary(yearClock, week),
     subjectActivity: activitySummary(yearClock, week, subject),
     legacySeconds: unassignedTime(ledger),

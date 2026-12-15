@@ -17,7 +17,8 @@ import { buildSuperTest, questionResults, reviewKey, superTestSize, type Questio
 import { superExamBank } from './superExamBank';
 import ForgeTour from './ForgeTour';
 import { getTourSteps, readTour, rememberTour, tourView, type TourCheckpoint } from './revisionTour';
-import { formatClock, isRevisionView, timerMinutes, useRevisionClock } from './revisionClock';
+import { formatClock, showsRevisionClock, timerMinutes, useRevisionClock } from './revisionClock';
+import { activePaper, idleSeconds } from './questionTime';
 import { countStagesForYear, mergeRecallHistory, readRecallHistory, stageCountLabel } from './revisionResults';
 import { SubjectStats, WeeklyRevisionSummary } from './RevisionStats';
 import { TopicChartPreview } from './TopicChart';
@@ -6752,7 +6753,7 @@ function QuizBlock({
   onPracticeAnswer?: (answer: string) => void;
 }) {
   return (
-    <div className="mt-5 space-y-5">
+    <div data-question-work={submitted ? undefined : ''} className="mt-5 space-y-5">
       {questions.map((item, index) => {
         const isWritten = item.type === 'written';
         const correct = submitted && isQuizAnswerCorrect(item, answers[index]);
@@ -7255,9 +7256,6 @@ export default function App() {
   const [dailySubmitted, setDailySubmitted] = useState(false);
   const [dailyRunKey, setDailyRunKey] = useState(0);
   const [choosingDaily, setChoosingDaily] = useState(false);
-  const { clock, yearActivity, subjectActivity, legacySeconds, startBreak, restartWorkBlock, resetClock } =
-    useRevisionClock(savedProgress, tour || showingUpdates || choosingDaily ? 'home' : view, selectedSubject.id, workMinutes, selectedSection, saveEnabled);
-  const { revisionSeconds, revisionSecondsBySubject, breakEndsAt } = clock;
   const [achievementToast, setAchievementToast] = useState(null);
   const achievementToastStartedRef = useRef(false);
   const previousUnlockedThemeIdsRef = useRef([]);
@@ -7324,6 +7322,16 @@ export default function App() {
   );
 
   const dailyAvailable = dailyQuestions.length > 0;
+  const paper = activePaper(view, {
+    blocked: Boolean(tour || showingUpdates),
+    stage: !submitted && selectedTopic.questions.length ? selectedTopic.id : null,
+    daily: !dailySubmitted && dailyAvailable ? dailyRunKey : null,
+    superTest: !superTestSubmitted && superTestQuestions.length > 0,
+  });
+  const covered = Boolean(subjectsOpen || choosingDaily || savePrompt || showSubjectSetupPrompt || creatorAccessOpen);
+  const { clock, clockStatus, yearActivity, subjectActivity, legacySeconds, startBreak, restartWorkBlock, resetClock } =
+    useRevisionClock(savedProgress, { paper, covered }, selectedSubject.id, workMinutes, selectedSection, saveEnabled);
+  const { revisionSeconds, revisionSecondsBySubject, breakEndsAt } = clock;
   const dailyChooser = (choosingDaily || view === 'dailyPreview') && (
     <DailyChooser subject={selectedSubject.title} year={selectedSection}
       choices={dailyChoices(visibleSubjects, selectedSubject.id, selectedSection, subjectSections)}
@@ -7394,7 +7402,8 @@ export default function App() {
     setView('stages');
   }
 
-  const formattedRevisionTime = formatClock(revisionSeconds);
+  const clockPreview = updateStep?.id === 'new-clock';
+  const formattedRevisionTime = clockPreview ? '12:34' : formatClock(revisionSeconds);
 
   useEffect(() => {
     if (!saveEnabled) return;
@@ -8534,8 +8543,9 @@ export default function App() {
           {view !== 'themes' && (
           <section className="forge-hero grid gap-5 md:grid-cols-[1.3fr_0.7fr] md:items-center">
             <div>
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-orange-400/30 bg-orange-400/10 px-4 py-2 text-sm font-semibold text-orange-200">
-                {isRevisionView(view) ? (
+              <div data-update={clockPreview ? 'clock-preview' : undefined}
+                className="mb-4 inline-flex items-center gap-2 rounded-full border border-orange-400/30 bg-orange-400/10 px-4 py-2 text-sm font-semibold text-orange-200">
+                {showsRevisionClock(view) ? (
                   <span className="inline-flex items-center gap-3">
                     {activeTheme.id === 'cyber' ? (
                       <span className="cyber-gameboy-clock" aria-hidden="true" style={{ '--clock-digits': formattedRevisionTime.length } as React.CSSProperties}>
@@ -8569,12 +8579,20 @@ export default function App() {
                     )}
                     <span className="flex flex-col leading-none">
                       <span className="text-[10px] uppercase tracking-[0.22em] text-orange-200/80">
-                        Revision clock
+                        {clockPreview ? 'Example clock' : 'Revision clock'}
                       </span>
                       <span role="timer" aria-label="Elapsed revision time" className="text-base font-black tabular-nums text-white">
                         {formattedRevisionTime}
                       </span>
                     </span>
+                    <span data-clock-state={clockStatus} className="border-l border-orange-300/30 pl-3 text-xs font-bold text-orange-300">
+                      {clockStatus === 'running' ? 'Running' : 'Paused'}
+                    </span>
+                    {clockStatus === 'idle' && (
+                      <button type="button" data-clock-resume="" className="rounded-full bg-orange-300 px-3 py-1.5 text-xs font-bold text-zinc-950">
+                        Resume
+                      </button>
+                    )}
                   </span>
                 ) : (
                   <>
@@ -8588,8 +8606,10 @@ export default function App() {
               <p className="mt-4 max-w-2xl text-base leading-7 text-zinc-300 md:text-lg md:leading-8">
                 Pick a subject, open a stage, test yourself, and unlock the next
                 stage only when you score full marks.
-                {!tour && !walk && (view === 'stages' || view === 'topic') &&
-                  ` You are revising now — break alarm triggers every ${workMinutes} minutes for a ${breakMinutes} minute break.`}
+                {clockStatus === 'running' &&
+                  ` Your next ${breakMinutes}-minute break comes after ${workMinutes} minutes of active question time.`}
+                {clockStatus === 'idle' &&
+                  ' Your clock paused after a minute without input. Answer a question, scroll through the test or choose Resume to continue.'}
               </p>
             </div>
 
@@ -9046,7 +9066,7 @@ export default function App() {
                         Strike the Anvil
                       </button>
                       {!tour && <button
-                        onClick={resetQuiz}
+                        data-clock-resume="" onClick={resetQuiz}
                         className="inline-flex items-center rounded-2xl border border-zinc-700 bg-zinc-900 px-5 py-3 font-bold text-zinc-100 hover:bg-zinc-800 active:scale-[0.99]"
                       >
                         <RotateCcw className="mr-2 h-4 w-4" /> Retry
@@ -9273,8 +9293,10 @@ export default function App() {
                       </h3>
                     </div>
                     <p className="mt-2 text-sm text-zinc-400">
-                      The clock counts the time you spend on revision pages. It pauses
-                      when you leave the tab or take a break. Changing your work minutes starts a new work block.
+                      The clock runs while you work on an unmarked Stage, Daily Test or Super Test.
+                      It pauses on General, the Stages list, after marking, when you switch away or after {idleSeconds} seconds without input.
+                      Answer a question, scroll through the test or choose Resume to continue.
+                      Changing your work minutes starts a new work block.
                     </p>
                     {legacySeconds > 0 && (
                       <p className="mt-3 rounded-xl border border-zinc-800 px-3 py-2 text-sm text-zinc-300">
