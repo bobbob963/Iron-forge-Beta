@@ -1,4 +1,9 @@
-export type RecallPoint = { at: number; percent: number; id?: string };
+export type RecallPoint = {
+  at: number;
+  percent: number;
+  id?: string;
+  questions?: { key: string; correct: boolean }[];
+};
 export type RecallHistory = Record<string, Record<string, RecallPoint[]>>;
 type StageCount = { unlocked: number; total: number };
 

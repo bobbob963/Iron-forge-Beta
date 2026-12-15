@@ -1,0 +1,69 @@
+.super-callout {
+  position: fixed;
+  z-index: 40;
+  visibility: hidden;
+  width: max-content;
+  max-width: min(19rem, 100vw - 24px);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid #936d34;
+  border-radius: 17px;
+  background: #241e19;
+  box-shadow: 0 8px 24px #08050145, 0 2px 5px #08050138;
+  color: #fffbf4;
+}
+.super-callout[data-visible] { visibility: visible; }
+.super-callout::before {
+  content: '';
+  position: absolute;
+  left: var(--tip);
+  top: -1px;
+  width: 13px;
+  height: 13px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: inherit;
+  border: solid #936d34;
+  border-width: 1px 0 0 1px;
+  pointer-events: none;
+}
+.super-callout-action, .super-callout-close, .super-callout-trophy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+}
+.super-callout-action { gap: 11px; text-align: left; padding: 6px 8px; min-width: 0; }
+.super-callout-trophy {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  color: #ffce66;
+  background: linear-gradient(145deg, #594129, #3b2b1c);
+  border: 1px solid #f7bd522e;
+}
+.super-callout-copy strong { display: block; font-size: 16px; font-weight: 800; line-height: 1.25; letter-spacing: -.025em; }
+.super-callout-copy > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #f8d18b;
+  font-weight: 600;
+}
+.super-callout-close { flex: none; width: 32px; height: 32px; color: #d7c7b6; }
+.super-callout button { cursor: pointer; }
+.super-callout button:hover { background: #fff4dc0f; color: white; }
+.super-callout button:focus-visible { outline: 2px solid #ffd787; outline-offset: 1px; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(:has([data-calm="true"])) .super-callout[data-visible] button .super-callout-trophy svg {
+    animation: super-trophy-lift .65s ease-out;
+  }
+  @keyframes super-trophy-lift { 35% { transform: translateY(-2px) rotate(-9deg); } 65% { transform: rotate(5deg); } }
+}
+@media (forced-colors: active) {
+  .super-callout, .super-callout::before { border-color: CanvasText; }
+}

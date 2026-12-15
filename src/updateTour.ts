@@ -1,0 +1,49 @@
+import type { TourStep } from './ForgeTour';
+import type { UpdateStop } from './releaseNotes';
+
+type Step = TourStep & { view: 'home' | 'stages' | 'themes' | 'settings' | 'biologyPreview' };
+export type UpdateWalk = { steps: Step[]; index: number; scroll: number };
+
+export function updateSteps(stops: UpdateStop[], hasStages: boolean): Step[] {
+  // Group related changes on the same screen even if they shipped separately.
+  const steps: Step[] = [];
+  if (stops.includes('super')) {
+    steps.push({
+      id: 'new-super', view: 'home', target: '[data-tour="stages"], [data-update="super-callout"]',
+      title: 'Super Test has moved', action: 'click',
+      instruction: 'This is a preview. When every stage in a subject and year is unlocked, this pop-up appears beside Stages. Click Stages to look inside.',
+    }, {
+      id: 'new-mix', view: 'stages', action: 'continue',
+      target: hasStages ? '[data-update="super-card"]' : '[data-tour="stage-list"]',
+      title: 'Practise past mistakes',
+      instruction: hasStages
+        ? 'Start here after unlocking every stage. Missed questions can return alongside exam-style problems. Correct answers make repeats less likely.'
+        : 'This year has no stages for this subject yet. Try a subject with stages to get exam-style questions and another go at past mistakes.',
+    });
+  }
+  if (stops.includes('biology')) steps.push({
+    id: 'new-biology', view: 'biologyPreview', action: 'continue', target: '[data-update="bio-preview"]',
+    title: 'Christmas Revision',
+    instruction: 'In Year 11 → Bio → Stages, look for the two Recommended groups. Start either topic straight away. This preview keeps your own subject and year unchanged.',
+  });
+  if (stops.includes('gallery')) steps.push({
+    id: 'new-gallery', view: 'themes', action: 'continue', target: '.theme-toolbar',
+    title: 'Explore all 11 themes',
+    instruction: 'Filter by unlock status and preview any locked design. Default Forge keeps its original colours, and Cyber Forge has a simpler skyline.',
+  });
+  if (stops.includes('effects')) steps.push({
+    id: 'new-effects', view: 'themes', action: 'continue', target: '[data-artwork="ocean"]',
+    title: 'See the new effects',
+    instruction: 'The boat moves above the fish in Ocean Forge. In Japan, hold your pointer in the car’s path for five seconds. In Gold, move towards the thief to make it dodge.',
+  });
+  if (stops.includes('calm')) steps.push({
+    id: 'new-calm', view: 'themes', action: 'continue', target: '.theme-heading [aria-label="Calm mode"]',
+    title: 'Pause the movement', instruction: 'Use Calm mode when you want a still background. The setting is saved in this browser.',
+  });
+  if (stops.includes('updates')) steps.push({
+    id: 'new-history', view: 'settings', action: 'continue', target: '[data-update="history"]',
+    title: 'Catch up in one place',
+    instruction: 'When you return, you’ll see every update you missed together. Open What’s new here to read the full history or replay the tour.',
+  });
+  return steps.map((step, i) => ({ ...step, buttonLabel: i + 1 === steps.length ? 'Finish tour' : 'Next' }));
+}

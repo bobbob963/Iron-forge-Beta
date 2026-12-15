@@ -6,7 +6,11 @@ import { formatRevisionDuration } from './revisionDuration';
 import BreakCountdown from './BreakCountdown';
 import CreatorAccessDialog from './CreatorAccessDialog';
 import ReleaseDialog from './ReleaseDialog';
-import { hasUnseenRelease } from './releaseNotes';
+import { getMissedReleases, releases, type UpdateStop } from './releaseNotes';
+import { updateSteps, type UpdateWalk } from './updateTour';
+import SuperTestCallout from './SuperTestCallout';
+import { buildSuperTest, questionResults, reviewKey, superTestSize, type Question, type SuperQuestion } from './adaptiveSuperTest';
+import { superExamBank } from './superExamBank';
 import ForgeTour from './ForgeTour';
 import { getTourSteps, readTour, rememberTour, tourView, type TourCheckpoint } from './revisionTour';
 import { formatClock, isRevisionView, timerMinutes, useRevisionClock } from './revisionClock';
@@ -6271,6 +6275,7 @@ function getDailyQuestions(subject, count = 10, runKey = 0) {
   const allQuickQuestions = subject.topics.flatMap((topic) =>
     topic.questions.map((question) => ({
       ...question,
+      reviewKey: reviewKey(topic.id, question),
       topicTitle: topic.title,
       type: question.type ?? 'multiple-choice',
     }))
@@ -6713,7 +6718,11 @@ function ProgressRing({ value, label = 'Recall' }: { value: number | null; label
   );
 }
 
-type QuizQuestion = { q: string; answer: string; options?: string[]; type?: string; topicTitle?: string };
+type QuizQuestion = Question & {
+  topicTitle?: string;
+  isReview?: boolean;
+  examStyle?: boolean;
+};
 
 function QuizBlock({
   questions,
@@ -6721,6 +6730,7 @@ function QuizBlock({
   setAnswers,
   submitted,
   titlePrefix = '',
+  superTest = false,
   onPracticeAnswer,
 }: {
   questions: QuizQuestion[];
@@ -6728,6 +6738,7 @@ function QuizBlock({
   setAnswers: React.Dispatch<React.SetStateAction<Record<number, string>>>;
   submitted: boolean;
   titlePrefix?: string;
+  superTest?: boolean;
   onPracticeAnswer?: (answer: string) => void;
 }) {
   return (
@@ -6744,15 +6755,21 @@ function QuizBlock({
             data-tour={onPracticeAnswer ? 'practice-question' : undefined}
             className="rounded-2xl border border-zinc-800 bg-zinc-950 p-4"
           >
-            {item.topicTitle && (
+            {superTest ? (
+              <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+                <span className="mr-auto uppercase tracking-widest text-orange-300">Question {index + 1}</span>
+                {item.isReview && <span className="rounded-full bg-orange-400/10 px-3 py-1 text-orange-300">Review</span>}
+                {item.examStyle && <span className="rounded-full bg-zinc-800 px-3 py-1 text-zinc-200">Exam-style</span>}
+                <span className="rounded-full border border-zinc-700 px-3 py-1 text-zinc-300">{item.topicTitle}</span>
+              </div>
+            ) : item.topicTitle && (
               <p className="mb-2 text-xs font-bold uppercase tracking-widest text-orange-300">
                 {item.topicTitle}
               </p>
             )}
-            <p className="font-bold text-white">
-              {titlePrefix}
-              {index + 1}. {item.q}
-            </p>
+            {superTest ? (
+              <h3 id={`super-question-${index}`} className="mt-3 text-xl font-black text-white">{item.q}</h3>
+            ) : <p className="font-bold text-white">{titlePrefix}{index + 1}. {item.q}</p>}
 
             {isWritten ? (
               <div className="mt-3">
@@ -6931,7 +6948,11 @@ function loadSavedProgress() {
 
 export default function App() {
   const [savedProgress] = useState(() => typeof window !== 'undefined' ? loadSavedProgress() : null);
-  const [releaseOpen, setReleaseOpen] = useState(hasUnseenRelease);
+  const [releaseEntries, setReleaseEntries] = useState(getMissedReleases);
+  const releaseOpen = releaseEntries.length > 0;
+  const [walk, setWalk] = useState<UpdateWalk | null>(null);
+  const updateStep = walk?.steps[walk.index];
+  const showingUpdates = releaseOpen || !!walk;
   const [recallHistory, setRecallHistory] = useState(() => readRecallHistory(savedProgress?.recallHistory));
   const lastProgressWrite = useRef<string | null>(null);
   function persistProgress(progress: { recallHistory: typeof recallHistory }) {
@@ -7004,7 +7025,11 @@ export default function App() {
   const [selectedTopicId, setSelectedTopicId] = useState(
     savedProgress?.selectedTopicId || subjects[0].topics[0].id
   );
-  const [superTestAnswers, setSuperTestAnswers] = useState({});
+  const [superTestAnswers, setSuperTestAnswers] = useState<Record<number, string>>({});
+  const [superTestQuestions, setSuperTestQuestions] = useState<SuperQuestion[]>([]);
+  const [dismissedTests, setDismissedTests] = useState<Record<string, boolean>>(
+    () => savedProgress?.dismissedTests ?? {}
+  );
   const [superTestSubmitted, setSuperTestSubmitted] = useState(false);
   const [creatorAccessOpen, setCreatorAccessOpen] = useState(false);
   const [allThemesUnlocked, setAllThemesUnlocked] = useState(
@@ -7115,6 +7140,7 @@ export default function App() {
         workMinutes,
         breakMinutes,
         ...clock,
+        dismissedTests,
         recallHistory,
         subjectSlots,
         selectedSection,
@@ -7188,33 +7214,52 @@ export default function App() {
     tourIndex = tourSteps.findIndex(step => step.id === 'answer');
   }
   const tourStep = tourSteps[tourIndex].id;
-  const view = tour ? tourView(tourStep) : normalView;
+  const view = updateStep?.view ?? (tour ? tourView(tourStep) : normalView);
   const canOpenCreatorAccess = view === 'home' || view === 'settings';
 
   useEffect(() => {
+    if (walk) return;
     if (view !== 'home') {
       setShowSubjectSetupPrompt(false);
     }
     setCreatorAccessOpen(false);
-  }, [view]);
+  }, [view, walk]);
   const [activeThemeId, setActiveThemeId] = useState(
     savedProgress?.activeThemeId || 'forge'
   );
   const [subjectMenuOpen, setSubjectsOpen] = useState(false);
-  const subjectsOpen = tour ? tourStep === 'pick' : subjectMenuOpen;
+  const subjectsOpen = !walk && (tour ? tourStep === 'pick' : subjectMenuOpen);
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [submitted, setSubmitted] = useState(false);
   const [dailyAnswers, setDailyAnswers] = useState<Record<number, string>>({});
   const [dailySubmitted, setDailySubmitted] = useState(false);
   const [dailyRunKey, setDailyRunKey] = useState(0);
   const { clock, yearActivity, subjectActivity, legacySeconds, startBreak, restartWorkBlock, resetClock } =
-    useRevisionClock(savedProgress, tour ? 'home' : view, selectedSubject.id, workMinutes, selectedSection, saveEnabled);
+    useRevisionClock(savedProgress, tour || showingUpdates ? 'home' : view, selectedSubject.id, workMinutes, selectedSection, saveEnabled);
   const { revisionSeconds, revisionSecondsBySubject, breakEndsAt } = clock;
   const [achievementToast, setAchievementToast] = useState(null);
   const achievementToastStartedRef = useRef(false);
   const previousUnlockedThemeIdsRef = useRef([]);
   const practiceQuestion = practiceStage.questions.find((question: QuizQuestion) => question.options?.length);
   const practiceMarked = tourStep === 'result';
+
+  function showUpdates(stops: UpdateStop[]) {
+    const steps = updateSteps(stops, sectionTopics.length > 0);
+    setReleaseEntries([]);
+    if (steps.length) {
+      setWalk({ steps, index: 0, scroll: window.scrollY });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }
+
+  function closeUpdates() {
+    setWalk(null);
+    if (tour) return; // The original tour handles its own focus and scroll position.
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: walk?.scroll ?? 0, behavior: 'instant' });
+      if (normalView === 'settings') document.querySelector<HTMLElement>('[data-update="history"]')?.focus({ preventScroll: true });
+    });
+  }
 
   function closeTour() {
     setSubjectsOpen(false);
@@ -7261,28 +7306,20 @@ export default function App() {
     sectionTopics.length > 0 &&
     sectionTopics.every((topic) => unlocked[topic.id]);
 
-  const superTestQuestions = useMemo(() => {
-    if (selectedSubject.id === 'bio') {
-      return sectionTopics.flatMap((topic) => {
-        const question = biologySuperTest[topic.id];
-        return question ? [{ ...question, topicTitle: topic.title }] : [];
-      });
-    }
-    return sectionTopics
-      .flatMap((topic) =>
-        topic.questions.map((question) => ({
-          ...question,
-          q: makeWordedQuestionText(question.q),
-          type: 'written',
-          topicTitle: topic.title,
-        }))
-      )
-      .slice(0, 12);
-  }, [selectedSubject.id, sectionTopics]);
+  const superTestLength = superTestSize(sectionTopics, selectedSubject.id === 'bio');
+  const superNoticeKey = selectedSection + '/' + selectedSubject.id;
+  const showSuperNotice = subjectSuperTestReady && !dismissedTests[superNoticeKey] &&
+    !showingUpdates && !tour && !savePrompt && !showSubjectSetupPrompt && !creatorAccessOpen &&
+    !subjectsOpen && breakEndsAt === null &&
+    (view === 'home' || view === 'stages' || (view === 'topic' && submitted));
+
+  function dismissSuperNotice() {
+    setDismissedTests(previous => ({ ...previous, [superNoticeKey]: true }));
+  }
 
   const superTestScore = useMemo(() => {
     const correct = superTestQuestions.filter((question, index) =>
-      isBroadAnswerCorrect(question, superTestAnswers[index])
+      isQuizAnswerCorrect(question, superTestAnswers[index])
     ).length;
     return superTestQuestions.length
       ? Math.round((correct / superTestQuestions.length) * 100)
@@ -7292,10 +7329,18 @@ export default function App() {
   const superTestPassed = superTestSubmitted && superTestScore === 100;
 
   function openSuperTest() {
-    if (!subjectSuperTestReady || !superTestQuestions.length) return;
+    if (!subjectSuperTestReady || tour || showingUpdates) return;
+    const paper = buildSuperTest({
+      stages: sectionTopics, history: currentHistory, exams: superExamBank,
+      biologyFinals: selectedSubject.id === 'bio' ? biologySuperTest : undefined,
+    });
+    if (!paper.length) return;
+    dismissSuperNotice();
+    setSuperTestQuestions(paper);
     setSuperTestAnswers({});
     setSuperTestSubmitted(false);
     setView('superTest');
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   function resetSelectedSubjectProgress() {
@@ -7305,7 +7350,8 @@ export default function App() {
     const nextUnlocked = { ...unlocked };
 
     sectionTopics.forEach((topic) => {
-      delete nextUnlocked[topic.id];
+      if (Object.hasOwn(defaultUnlockedStages, topic.id)) nextUnlocked[topic.id] = true;
+      else delete nextUnlocked[topic.id];
     });
 
     if (firstTopicId) {
@@ -7313,6 +7359,7 @@ export default function App() {
       setSelectedTopicId(firstTopicId);
     }
 
+    setDismissedTests(previous => ({ ...previous, [superNoticeKey]: false }));
     setUnlocked(nextUnlocked);
     setSuperTestAnswers({});
     setSuperTestSubmitted(false);
@@ -7335,6 +7382,7 @@ export default function App() {
       workMinutes,
       breakMinutes,
       ...clock,
+      dismissedTests,
       recallHistory,
       subjectSlots,
       selectedSection,
@@ -7353,6 +7401,7 @@ export default function App() {
     workMinutes,
     breakMinutes,
     clock,
+    dismissedTests,
     recallHistory,
     subjectSlots,
     selectedSection,
@@ -7418,13 +7467,14 @@ export default function App() {
     null
   );
 
-  function recordRecall(percent: number) {
-    if (tour) return;
+  function recordRecall(percent: number, items: readonly Question[], responses: Record<number, string>, stageId?: string) {
+    if (tour || showingUpdates) return;
+    const questions = questionResults(items, responses, isQuizAnswerCorrect, stageId);
     const year = selectedSection;
     const subjectId = selectedSubject.id;
     const at = Date.now();
     const id = crypto.randomUUID?.() ?? `${at}-${Math.random().toString(36).slice(2)}`;
-    setRecallHistory(previous => mergeRecallHistory(previous, { [year]: { [subjectId]: [{ at, percent, id }] } }));
+    setRecallHistory(previous => mergeRecallHistory(previous, { [year]: { [subjectId]: [{ at, percent, id, questions }] } }));
   }
 
   function unlockThemeAction(actionKey) {
@@ -7554,7 +7604,7 @@ export default function App() {
   function submitQuiz() {
     if (submitted || tour) return;
     setSubmitted(true);
-    recordRecall(score);
+    recordRecall(score, selectedTopic.questions, answers, selectedTopic.id);
     if (score === 100 && nextTopic) {
       setUnlocked((prev) => ({ ...prev, [nextTopic.id]: true }));
     }
@@ -7578,7 +7628,7 @@ export default function App() {
   }
 
   function goToStages() {
-    if (tour) return;
+    if (tour || walk) return;
     setView('stages');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -7597,6 +7647,7 @@ export default function App() {
       workMinutes,
       breakMinutes,
       ...clock,
+      dismissedTests,
       recallHistory,
       subjectSlots,
       selectedSection,
@@ -7626,7 +7677,7 @@ export default function App() {
       style={paletteStyle(colours)}
       data-forge-theme={activeTheme.id}
       data-calm={calm}
-      className={`relative min-h-screen overflow-hidden ${activeTheme.bg} text-zinc-100 ${activeTheme.id}-theme ${colours.primary ? 'has-custom-primary' : ''} ${colours.secondary ? 'has-custom-secondary' : ''}`}
+      className={`relative min-h-screen overflow-clip ${activeTheme.bg} text-zinc-100 ${activeTheme.id}-theme ${colours.primary ? 'has-custom-primary' : ''} ${colours.secondary ? 'has-custom-secondary' : ''}`}
     >
       {!calm && <>
         <ThemeBackground activeThemeId={activeTheme.id} volcanoEruptionKey={volcanoEruptionKey} />
@@ -7647,9 +7698,17 @@ export default function App() {
         }} />
       )}
 
-      {releaseOpen && <ReleaseDialog onDismiss={() => setReleaseOpen(false)} />}
+      {releaseOpen && <ReleaseDialog entries={releaseEntries} onDismiss={() => setReleaseEntries([])} onShowMe={showUpdates} />}
+      {(showSuperNotice || updateStep?.id === 'new-super') && (
+        <SuperTestCallout key={superNoticeKey} subject={selectedSubject.id === 'bio' ? 'Biology' : selectedSubject.title}
+          preview={!!walk} onStart={openSuperTest} onDismiss={dismissSuperNotice} />
+      )}
+      {walk && <ForgeTour updates steps={walk.steps} index={walk.index} onClose={closeUpdates}
+        onBack={walk.index ? () => setWalk({ ...walk, index: walk.index - 1 }) : undefined}
+        onAdvance={() => walk.index + 1 < walk.steps.length
+          ? setWalk({ ...walk, index: walk.index + 1 }) : closeUpdates()} />}
 
-      {!releaseOpen && breakEndsAt !== null && !tour && (
+      {!showingUpdates && breakEndsAt !== null && !tour && (
         <div role="dialog" aria-modal="true" aria-labelledby="revision-break-title" className="fixed inset-0 z-[120] flex items-center justify-center overflow-hidden bg-black/78 px-4 backdrop-blur-sm">
           {breakEndsAt === 0 && <div className="absolute inset-0 break-burst" />}
           <div className="forge-scroll-panel relative w-full max-w-lg rounded-3xl border border-orange-300/40 bg-zinc-950/92 p-8 text-center shadow-2xl shadow-orange-950/50">
@@ -7702,7 +7761,7 @@ export default function App() {
         </div>
       )}
 
-      {!releaseOpen && savePrompt && (
+      {!showingUpdates && savePrompt && (
         <div role="dialog" aria-modal="true" aria-labelledby="saving-panel-title" className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm">
           <div className="forge-scroll-panel relative w-full max-w-md rounded-3xl border border-orange-400/40 bg-zinc-950 p-6 shadow-2xl shadow-orange-950/40">
             <button
@@ -7756,7 +7815,7 @@ export default function App() {
         </div>
       )}
 
-      {!releaseOpen && showSubjectSetupPrompt && view === 'home' && (
+      {!showingUpdates && showSubjectSetupPrompt && view === 'home' && (
         <div
           role="dialog" aria-modal="true" aria-labelledby="subject-setup-title"
           className="fixed inset-0 flex items-center justify-center bg-black/80 px-4 backdrop-blur-md"
@@ -7835,7 +7894,7 @@ export default function App() {
         </div>
       )}
 
-      {!releaseOpen && tour && (
+      {!showingUpdates && tour && (
         <ForgeTour steps={tourSteps} index={tourIndex} onAdvance={advanceTour}
           onClose={tutorialCompleted ? closeTour : undefined} />
       )}
@@ -8228,7 +8287,7 @@ export default function App() {
 
       `}</style>
 
-      <div className="relative z-10" inert={Boolean(savePrompt || showSubjectSetupPrompt)}>
+      <div className="relative z-10" inert={!walk && Boolean(savePrompt || showSubjectSetupPrompt)}>
         {achievementToast && (
           <div className="minecraft-achievement-toast fixed right-4 top-20 z-[9998] w-[min(92vw,360px)] overflow-hidden rounded-sm border-4 border-zinc-700 bg-zinc-950 shadow-2xl shadow-black/60">
             <div className="minecraft-achievement-notch border-b-4 border-zinc-800 bg-zinc-900 px-4 py-3">
@@ -8299,7 +8358,7 @@ export default function App() {
               <button
                 data-tour="stages" onClick={goToStages}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold ${
-                  view === 'stages' || view === 'topic'
+                  view === 'stages' || view === 'topic' || view === 'superTest' || view === 'biologyPreview'
                     ? activeTheme.button + ' text-white'
                     : 'border border-zinc-800 bg-zinc-900 text-zinc-300'
                 }`}
@@ -8350,18 +8409,6 @@ export default function App() {
                   </option>
                 ))}
               </select>
-              {subjectSuperTestReady && (
-                <button
-                  onClick={openSuperTest}
-                  className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-black ${
-                    view === 'superTest'
-                      ? activeTheme.button + ' text-white'
-                      : 'border border-orange-400/40 bg-orange-500/15 text-orange-200 hover:bg-orange-500/25'
-                  }`}
-                >
-                  <Trophy className="h-4 w-4" /> Super Test
-                </button>
-              )}
               <div className="flex shrink-0 items-center gap-2">
                 <button
                   onClick={openSavingPanel}
@@ -8484,7 +8531,7 @@ export default function App() {
               <p className="mt-4 max-w-2xl text-base leading-7 text-zinc-300 md:text-lg md:leading-8">
                 Pick a subject, open a stage, test yourself, and unlock the next
                 stage only when you score full marks.
-                {!tour && (view === 'stages' || view === 'topic') &&
+                {!tour && !walk && (view === 'stages' || view === 'topic') &&
                   ` You are revising now — break alarm triggers every ${workMinutes} minutes for a ${breakMinutes} minute break.`}
               </p>
             </div>
@@ -8793,6 +8840,13 @@ export default function App() {
             </section>
           )}
 
+          {view === 'biologyPreview' && (
+            <section data-update="bio-preview" className="mx-auto mt-6 max-w-3xl rounded-3xl border border-zinc-800 bg-zinc-900 p-5">
+              <h2 className="mb-4 text-2xl font-black text-white">Year 11 · Biology stages</h2>
+              <StageTopicList stages={biologyTopics12Stages} unlocked={unlocked} onOpenStage={() => {}} />
+            </section>
+          )}
+
           {view === 'themes' && (
             <ThemeGallery themes={themes} active={selectedTheme} unlockedIds={unlockedThemeIds}
               stageCount={totalForgedStages} recall={recallPercentage}
@@ -8853,9 +8907,9 @@ export default function App() {
                   </div>
                 </button>
 
-                {(subjectSuperTestReady || (view === 'stages' && selectedSubject.id === 'bio' && sectionTopics.length > 0)) && (
+                {(subjectSuperTestReady || (view === 'stages' && sectionTopics.length > 0 && (selectedSubject.id === 'bio' || !!walk))) && (
                   <button
-                    onClick={openSuperTest}
+                    data-update="super-card" onClick={openSuperTest}
                     disabled={!subjectSuperTestReady}
                     className="w-full rounded-3xl border border-green-400/40 bg-green-500/10 p-5 text-left transition enabled:hover:bg-green-500/15 enabled:active:scale-[0.99] disabled:border-zinc-800 disabled:bg-zinc-900"
                   >
@@ -8869,7 +8923,7 @@ export default function App() {
                         </h3>
                         <p className="mt-2 text-sm text-zinc-400">
                           {subjectSuperTestReady
-                            ? `Start the ${superTestQuestions.length}-question written test. Score 100% to reset this year’s stages.`
+                            ? `Start ${superTestLength} questions with exam-style problems and a chance to revisit mistakes. Score 100% to unlock the reset option.`
                             : `Unlock all ${sectionTopics.length} stages to start. ${subjectUnlockedCount} of ${sectionTopics.length} unlocked.`}
                         </p>
                       </div>
@@ -9004,7 +9058,7 @@ export default function App() {
                         onClick={() => {
                           if (dailySubmitted || tour) return;
                           setDailySubmitted(true);
-                          recordRecall(dailyScore);
+                          recordRecall(dailyScore, dailyQuestions, dailyAnswers);
                         }}
                         className={`rounded-2xl px-5 py-3 font-bold text-white active:scale-[0.99] ${activeTheme.button}`}
                       >
@@ -9042,7 +9096,10 @@ export default function App() {
                       {selectedSubject.id === 'bio' ? 'Biology' : selectedSubject.title} Super Test
                     </h2>
                     <p className="mt-2 max-w-2xl text-zinc-400">
-                      Answer all {superTestQuestions.length} written questions, then submit to see your marks and suggested answers.
+                      {superTestQuestions.length} questions · {superTestQuestions.filter(q => q.examStyle).length} exam-style
+                      {superTestQuestions.some(q => q.isReview)
+                        ? ` · ${superTestQuestions.filter(q => q.isReview).length} to review from earlier attempts`
+                        : ' · Questions you miss in practice can appear here next time.'}
                     </p>
                   </div>
                   <button
@@ -9053,72 +9110,8 @@ export default function App() {
                   </button>
                 </div>
 
-                <div className="mt-8 space-y-5">
-                  {superTestQuestions.map((question, index) => (
-                    <div
-                      key={`super-${index}`}
-                      className="rounded-3xl border border-zinc-800 bg-zinc-950 p-5"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-3">
-                        <p className="text-xs font-black uppercase tracking-[0.22em] text-orange-300">
-                          Question {index + 1}
-                        </p>
-                        <p className="rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1 text-xs font-bold text-zinc-400">
-                          {question.topicTitle}
-                        </p>
-                      </div>
-                      <h3 id={`super-question-${index}`} className="mt-3 text-xl font-black text-white">
-                        {question.q}
-                      </h3>
-                      <textarea
-                        aria-labelledby={`super-question-${index}`}
-                        value={superTestAnswers[index] || ''}
-                        onChange={(event) =>
-                          setSuperTestAnswers({
-                            ...superTestAnswers,
-                            [index]: event.target.value,
-                          })
-                        }
-                        disabled={superTestSubmitted}
-                        placeholder="Write your answer here..."
-                        className="mt-4 min-h-28 w-full rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-3 text-white outline-none focus:border-orange-400 disabled:opacity-70"
-                      />
-                      {superTestSubmitted && (
-                        <div
-                          className={`mt-4 rounded-2xl border p-4 ${
-                            isBroadAnswerCorrect(
-                              question,
-                              superTestAnswers[index]
-                            )
-                              ? 'border-emerald-400/20 bg-emerald-400/10'
-                              : 'border-red-400/30 bg-red-500/10'
-                          }`}
-                        >
-                          <p
-                            className={`text-xs font-black uppercase tracking-widest ${
-                              isBroadAnswerCorrect(
-                                question,
-                                superTestAnswers[index]
-                              )
-                                ? 'text-emerald-300'
-                                : 'text-red-300'
-                            }`}
-                          >
-                            {isBroadAnswerCorrect(
-                              question,
-                              superTestAnswers[index]
-                            )
-                              ? 'Accepted'
-                              : 'Not quite'}
-                          </p>
-                          <p className="mt-1 font-bold text-zinc-100">
-                            Suggested answer: {question.answer}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
+                <QuizBlock superTest questions={superTestQuestions} answers={superTestAnswers}
+                  setAnswers={setSuperTestAnswers} submitted={superTestSubmitted} />
 
                 <div className="mt-8 rounded-3xl border border-zinc-800 bg-zinc-950 p-5">
                   {!superTestSubmitted ? (
@@ -9135,7 +9128,7 @@ export default function App() {
                         onClick={() => {
                           if (superTestSubmitted || tour) return;
                           setSuperTestSubmitted(true);
-                          recordRecall(superTestScore);
+                          recordRecall(superTestScore, superTestQuestions, superTestAnswers);
                         }}
                         className="rounded-2xl bg-orange-500 px-6 py-3 font-black text-white hover:bg-orange-600"
                       >
@@ -9157,10 +9150,7 @@ export default function App() {
                       <div className="flex flex-wrap gap-3">
                         {!superTestPassed && (
                           <button
-                            onClick={() => {
-                              setSuperTestAnswers({});
-                              setSuperTestSubmitted(false);
-                            }}
+                            onClick={openSuperTest}
                             className="inline-flex items-center rounded-2xl border border-zinc-700 bg-zinc-900 px-6 py-3 font-black text-zinc-100 hover:bg-zinc-800"
                           >
                             <RotateCcw className="mr-2 h-4 w-4" /> Retry Super
@@ -9196,7 +9186,7 @@ export default function App() {
                     <p className="mt-2 max-w-2xl text-zinc-400">
                       Change your revision timer and progress saving settings.
                     </p>
-                    <button type="button" onClick={() => setReleaseOpen(true)}
+                    <button type="button" data-update="history" onClick={() => setReleaseEntries(releases)}
                       className="mt-3 rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-2 text-sm font-bold text-orange-300 hover:bg-zinc-800">
                       What’s new
                     </button>

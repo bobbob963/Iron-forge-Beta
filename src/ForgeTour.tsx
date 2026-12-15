@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowRight, Compass, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Compass, X } from 'lucide-react';
 import './forgeTour.css';
 
 export type TourStep = {
@@ -13,7 +13,14 @@ export type TourStep = {
   buttonLabel?: string;
 };
 
-type Props = { steps: TourStep[]; index: number; onAdvance: () => void; onClose?: () => void };
+type Props = {
+  steps: TourStep[];
+  index: number;
+  onAdvance: () => void;
+  onClose?: () => void;
+  onBack?: () => void;
+  updates?: boolean;
+};
 type Box = { left: number; top: number; right: number; bottom: number };
 const gutter = 12;
 const gap = 15;
@@ -58,7 +65,7 @@ function placeCard(box: Box | undefined, width: number, height: number) {
   return { left, top, side: position.side, tip };
 }
 
-export default function ForgeTour({ steps, index, onAdvance, onClose }: Props) {
+export default function ForgeTour({ steps, index, onAdvance, onClose, onBack, updates }: Props) {
   const step = steps[index];
   const selector = step?.target;
   const contextSelector = step?.context;
@@ -160,7 +167,7 @@ export default function ForgeTour({ steps, index, onAdvance, onClose }: Props) {
         close.current?.();
       } else if (event.key === 'Tab') {
         const stops = [
-          ...(action === 'click' ? targets : []),
+          ...(action === 'click' ? targets.filter(target => target.tabIndex >= 0) : []),
           ...panel.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'),
         ];
         event.preventDefault();
@@ -217,19 +224,22 @@ export default function ForgeTour({ steps, index, onAdvance, onClose }: Props) {
         <rect width="100%" height="100%" fill="#090b11" fillOpacity=".72" mask={`url(#${id}-mask)`} />
         {layout?.boxes.map((b, i) => <rect className="forge-tour-ring" key={i} x={b.left - 4} y={b.top - 4} width={b.right - b.left + 8} height={b.bottom - b.top + 8} rx="11" />)}
       </svg>
-      <aside ref={card} tabIndex={-1} className="forge-tour-card" aria-label="Guided tour"
+      <aside ref={card} tabIndex={-1} className="forge-tour-card" aria-label={updates ? 'Update tour' : 'Guided tour'}
         data-tour-step={step.id} data-tour-action={step.action} data-tour-target={step.target} data-side={position?.side}
         style={{ left: position?.left ?? gutter, top: position?.top ?? gutter, '--tour-tip': (position?.tip ?? 20) + 'px' } as CSSProperties}>
         <div className="forge-tour-card-inner">
           <div className="forge-tour-header">
-            <span className="forge-tour-counter"><Compass size={16} aria-hidden="true" /> Step {index + 1} of {steps.length}</span>
-            {onClose && <button type="button" className="forge-tour-close" aria-label="Close tutorial" onClick={onClose}><X size={16} aria-hidden="true" /></button>}
+            <span className="forge-tour-counter"><Compass size={16} aria-hidden="true" /> {updates ? 'What’s new · ' : 'Step '}{index + 1} of {steps.length}</span>
+            {onClose && <button type="button" className="forge-tour-close" aria-label={updates ? 'Close update tour' : 'Close tutorial'} onClick={onClose}><X size={16} aria-hidden="true" /></button>}
           </div>
           <div aria-live="polite" aria-atomic="true">
             <h2>{step.title}</h2>
             <p id={id + '-instruction'}>{step.instruction}</p>
           </div>
-          {step.action === 'continue' && <button ref={nextButton} type="button" data-tour-next=""
+          {onBack && <button type="button" className="forge-tour-back" onClick={onBack}>
+            <ArrowLeft size={15} aria-hidden="true" /> Back
+          </button>}
+          {(updates || step.action === 'continue') && <button ref={nextButton} type="button" data-tour-next=""
             className="forge-tour-next" disabled={!layout?.boxes.length} onClick={continueFromLabel}>
             {step.buttonLabel ?? 'Continue'} <ArrowRight size={16} aria-hidden="true" />
           </button>}

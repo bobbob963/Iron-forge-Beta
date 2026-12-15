@@ -117,7 +117,7 @@ export default function ThemeGallery({ themes, active, unlockedIds, stageCount, 
           const selected = active.id === theme.id;
           const unlocked = unlockedIds.includes(theme.id);
           return <button key={theme.id} type="button"
-            className="theme-tile" aria-pressed={selected}
+            className="theme-tile" data-artwork={theme.id} aria-pressed={selected}
             aria-label={unlocked ? (selected ? theme.name + ' active' : 'Apply ' + theme.name) : 'Preview ' + theme.name + ', locked until ' + requirement(theme)}
             onClick={() => unlocked ? onApply(theme.id) : setPreview(theme)}>
             <div className="theme-illustration">
