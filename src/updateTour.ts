@@ -1,7 +1,7 @@
 import type { TourStep } from './ForgeTour';
 import type { UpdateStop } from './releaseNotes';
 
-type Step = TourStep & { view: 'home' | 'stages' | 'themes' | 'settings' | 'biologyPreview' | 'daily' | 'dailyPreview' };
+type Step = TourStep & { view: 'home' | 'stages' | 'themes' | 'settings' | 'biologyPreview' | 'daily' | 'dailyPreview' | 'explanationPreview' };
 export type UpdateWalk = { steps: Step[]; index: number; scroll: number };
 
 export function updateSteps(stops: UpdateStop[], hasStages: boolean): Step[] {
@@ -32,6 +32,11 @@ export function updateSteps(stops: UpdateStop[], hasStages: boolean): Step[] {
     instruction: hasStages
       ? 'Check the subject and year here. Mark Daily Test saves your score to that selection. Reset gives you a new mix, even after a reload.'
       : 'When this year has no questions for your subject, you’ll see available tests here. Choose one to switch and start, or cancel to keep your current selection.',
+  });
+  if (stops.includes('explanations')) steps.push({
+    id: 'new-explanations', view: 'explanationPreview', action: 'continue', target: '[data-update="explanation-preview"]',
+    title: 'See why the answer works',
+    instruction: 'Here’s an example from Biology. After marking a test, hover over the ? or Tab to it for a short explanation. Click to keep it open. Press Esc to close it.',
   });
   if (stops.includes('biology')) steps.push({
     id: 'new-biology', view: 'biologyPreview', action: 'continue', target: '[data-update="bio-preview"]',

@@ -1,6 +1,6 @@
-import { Compass, Maximize2, Microscope, Monitor, Palette, Pause, Sailboat, Shuffle, Target, Trophy, type LucideIcon } from 'lucide-react';
+import { CircleHelp, Compass, Maximize2, Microscope, Monitor, Palette, Pause, Sailboat, Shuffle, Target, Trophy, type LucideIcon } from 'lucide-react';
 
-export type UpdateStop = 'background' | 'daily' | 'super' | 'updates' | 'biology' | 'gallery' | 'effects' | 'calm';
+export type UpdateStop = 'explanations' | 'background' | 'daily' | 'super' | 'updates' | 'biology' | 'gallery' | 'effects' | 'calm';
 export type Release = {
   id: string;
   date: string;
@@ -11,6 +11,17 @@ export type Release = {
 // Prepend only new highlights. Keep old entries and their YYYY-MM-DD.sequence IDs
 // intact so a returning visitor sees everything added since their last visit.
 export const releases: Release[] = [
+  {
+    id: '2026-12-15.6',
+    date: '15 December 2026',
+    changes: [
+      {
+        stop: 'explanations', icon: CircleHelp,
+        title: 'Why was my answer wrong?',
+        detail: 'After marking, hover over the ? beside a wrong answer to see the answer and the reasoning. Click to keep it open or press Esc to close it. There are 648 explanations across Stages, Daily and Super Test, including worked calculations.',
+      },
+    ],
+  },
   {
     id: '2026-12-15.5',
     date: '15 December 2026',

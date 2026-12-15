@@ -6,6 +6,8 @@ import { formatRevisionDuration } from './revisionDuration';
 import BreakCountdown from './BreakCountdown';
 import CreatorAccessDialog from './CreatorAccessDialog';
 import ReleaseDialog from './ReleaseDialog';
+import { ExplanationPreview, QuestionHelp } from './QuestionHelp';
+import { questionExplanations } from './questionExplanations';
 import DailyChooser from './DailyChooser';
 import { dailyChoices, type DailyChoice } from './dailyChoices';
 import { getMissedReleases, releases, type UpdateStop } from './releaseNotes';
@@ -6733,6 +6735,8 @@ function QuizBlock({
   setAnswers,
   submitted,
   titlePrefix = '',
+  questionScope = '',
+  topicTitle,
   superTest = false,
   onPracticeAnswer,
 }: {
@@ -6741,6 +6745,8 @@ function QuizBlock({
   setAnswers: React.Dispatch<React.SetStateAction<Record<number, string>>>;
   submitted: boolean;
   titlePrefix?: string;
+  questionScope?: string;
+  topicTitle?: string;
   superTest?: boolean;
   onPracticeAnswer?: (answer: string) => void;
 }) {
@@ -6748,8 +6754,11 @@ function QuizBlock({
     <div className="mt-5 space-y-5">
       {questions.map((item, index) => {
         const isWritten = item.type === 'written';
-        const writtenCorrect =
-          submitted && isWritten && isBroadAnswerCorrect(item, answers[index]);
+        const correct = submitted && isQuizAnswerCorrect(item, answers[index]);
+        const writtenCorrect = isWritten && correct;
+        const explanation = submitted && !correct && !onPracticeAnswer && answers[index]?.trim()
+          ? questionExplanations[reviewKey(questionScope, item)]
+          : undefined;
         const writtenWrong = submitted && isWritten && !writtenCorrect;
 
         return (
@@ -6770,9 +6779,15 @@ function QuizBlock({
                 {item.topicTitle}
               </p>
             )}
-            {superTest ? (
-              <h3 id={`super-question-${index}`} className="mt-3 text-xl font-black text-white">{item.q}</h3>
-            ) : <p className="font-bold text-white">{titlePrefix}{index + 1}. {item.q}</p>}
+            <div className={superTest ? 'mt-3 flex items-start justify-between gap-3' : 'flex items-start justify-between gap-3'}>
+              {superTest ? (
+                <h3 id={`super-question-${index}`} className="text-xl font-black text-white">{item.q}</h3>
+              ) : <p className="font-bold text-white">{titlePrefix}{index + 1}. {item.q}</p>}
+              {explanation && (
+                <QuestionHelp number={index + 1} topic={item.topicTitle ?? topicTitle ?? 'Stage notes'}
+                  answer={item.answer} explanation={explanation} />
+              )}
+            </div>
 
             {isWritten ? (
               <div className="mt-3">
@@ -8882,6 +8897,7 @@ export default function App() {
           )}
 
           {view === 'dailyPreview' && dailyChooser}
+          {view === 'explanationPreview' && <ExplanationPreview stage={biologyTopics12Stages[0]} />}
           {view === 'biologyPreview' && (
             <section data-update="bio-preview" className="mx-auto mt-6 max-w-3xl rounded-3xl border border-zinc-800 bg-zinc-900 p-5">
               <h2 className="mb-4 text-2xl font-black text-white">Year 11 · Biology stages</h2>
@@ -9012,6 +9028,8 @@ export default function App() {
 
                     <QuizBlock
                       questions={tour ? [practiceQuestion] : selectedTopic.questions}
+                      questionScope={selectedTopic.id}
+                      topicTitle={selectedTopic.title}
                       answers={tour ? { 0: tour.answer } : answers}
                       setAnswers={setAnswers}
                       submitted={tour ? practiceMarked : submitted}
@@ -9041,8 +9059,7 @@ export default function App() {
                     )}
                     {!tour && submitted && !passed && (
                       <div className="mt-4 rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm font-semibold text-red-200">
-                        Not forged yet. You need 100%. Re-read the notes and
-                        retry.
+                        Not forged yet. You need 100%. Check any answers marked with a ? or open Stage notes, then retry.
                       </div>
                     )}
                     {!tour && passed && (
@@ -9090,6 +9107,7 @@ export default function App() {
 
                     <QuizBlock
                       questions={dailyQuestions}
+                      questionScope={`daily-${selectedSubject.id}`}
                       answers={dailyAnswers}
                       setAnswers={setDailyAnswers}
                       submitted={dailySubmitted}
