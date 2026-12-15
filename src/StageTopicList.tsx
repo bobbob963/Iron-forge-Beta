@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from 'react';
-import { ChevronDown, Lock, ShieldCheck } from 'lucide-react';
+import { ChevronDown, Lock, ShieldCheck, Star } from 'lucide-react';
 
-type StageSummary = { id: string; title: string; topicGroup: string };
+type StageSummary = { id: string; title: string; topicGroup: string; recommended?: boolean };
 
 type StageTopicListProps<T extends StageSummary> = {
   stages: T[];
@@ -47,7 +47,15 @@ export default function StageTopicList<T extends StageSummary>({
               onClick={() => setExpanded(isOpen ? null : title)}
               className="flex w-full items-center gap-3 px-4 py-4 text-left hover:bg-zinc-800 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-300"
             >
-              <span className="min-w-0 flex-1 font-black text-white">{title}</span>
+              <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5">
+                <span className="font-black text-white">{title}</span>
+                {members[0].recommended && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-orange-400/10 px-2.5 py-1 text-xs font-bold text-orange-300">
+                    <Star aria-hidden="true" className="h-3 w-3 fill-current" />
+                    Recommended
+                  </span>
+                )}
+              </span>
               <span className="shrink-0 text-xs font-semibold text-zinc-400">{members.length} {members.length === 1 ? 'stage' : 'stages'}</span>
               <ChevronDown aria-hidden="true" className={`h-5 w-5 shrink-0 text-orange-300 transition-transform motion-reduce:transition-none ${isOpen ? 'rotate-180' : ''}`} />
             </button>
